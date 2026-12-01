@@ -19,6 +19,8 @@ class AttendanceController extends Controller
             'keterangan'  => 'nullable|string',
         ]);
 
+        dd($request):
+
 
         $absensi = Absensi::create([
             'Id_Pegawai' => $request->operator_id,
