@@ -21,7 +21,7 @@ class AttendanceController extends Controller
 
         $absensi = Absensi::create([
             'Id_Pegawai' => $request->operator_id,
-            'tipe'       => $request->tipe,
+            'jenis'       => $request->jenis,
             'waktu'      => now(),
             'latitude'   => $request->latitude,
             'longitude'  => $request->longitude,
