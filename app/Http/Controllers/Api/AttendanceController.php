@@ -10,24 +10,23 @@ class AttendanceController extends Controller
 {
     public function store(Request $request)
     {
-        $request->validate([
-            'operator_id' => 'required|exists:pegawais,Id_Pegawai',
-            'jenis'       => 'required|in:masuk,pulang',
-            'latitude'    => 'required|numeric',
-            'longitude'   => 'required|numeric',
-            'shift'       => 'nullable|string',
-            'keterangan'  => 'nullable|string',
-        ]);
+    $request->validate([
+        'operator_id' => 'required|exists:pegawais,Id_Pegawai',
+        'tipe'        => 'required|in:masuk,pulang',   // ← jenis → tipe
+        'latitude'    => 'required|numeric',
+        'longitude'   => 'required|numeric',
+        'shift'       => 'nullable|string',
+        'keterangan'  => 'nullable|string',
+    ]);
 
-        $absensi = Absensi::create([
-            'Id_Pegawai' => $request->operator_id,
-            'jenis'       => $request->jenis,
-            'waktu'      => now(),
-            'latitude'   => $request->latitude,
-            'longitude'  => $request->longitude,
-            'keterangan' => $request->shift,
-            // foto_path diisi nanti setelah Bug #1 (upload foto) diselesaikan
-        ]);
+    $absensi = Absensi::create([
+        'Id_Pegawai' => $request->operator_id,
+        'tipe'       => $request->tipe,                // ← jenis → tipe
+        'waktu'      => now(),
+        'latitude'   => $request->latitude,
+        'longitude'  => $request->longitude,
+        'keterangan' => $request->keterangan,          // ← fix: shift → keterangan
+    ]);
 
         return response()->json([
             'success'       => true,
