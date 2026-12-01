@@ -7,7 +7,7 @@ use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Pegawai extends Authenticatable
+class Pegawai extends Authenticatable implements JWTSubject
 {
     use Notifiable;
 
