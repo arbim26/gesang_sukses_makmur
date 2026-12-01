@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MachineReport;
+use Illuminate\Http\Request;
+
+class MachineReportController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = MachineReport::with('pegawai')->latest('reported_at');
+
+        if ($request->filled('search')) {
+            $q = $request->search;
+            $query->where(function ($qb) use ($q) {
+                $qb->where('machine_name', 'like', "%$q%")
+                   ->orWhere('id_pegawai', 'like', "%$q%")
+                   ->orWhere('report_code', 'like', "%$q%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('machine_status', $request->status);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('shift', $request->shift);
+        }
+
+        $reports  = $query->paginate(15)->withQueryString();
+        $statuses = MachineReport::distinct()->pluck('machine_status');
+        $shifts   = MachineReport::distinct()->pluck('shift');
+
+        return view('machine-reports.index', compact('reports', 'statuses', 'shifts'));
+    }
+
+    public function show(MachineReport $machineReport)
+    {
+        $machineReport->load('pegawai');
+        return view('machine-reports.show', compact('machineReport'));
+    }
+}

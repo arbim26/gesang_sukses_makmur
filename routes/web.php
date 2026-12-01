@@ -11,6 +11,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\SuratJalanController;
+use App\Http\Controllers\MachineReportController;
 use Illuminate\Support\Facades\Route;
 
 // ── Auth (Publik / Guest) ────────────────────────────────────────────────
@@ -30,7 +31,7 @@ Route::middleware('auth:pegawai')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 
-    Route::middleware(['jabatan:Sekretaris,Bendahara,Staf,Manajer,Direksi'])->group(function () {
+    Route::middleware(['jabatan:Direksi,Manajer,Sekretaris,Staf IT'])->group(function () {
         Route::get('pegawai/generate-id', [PegawaiController::class, 'generateId'])->name('pegawai.generate-id');
         Route::resource('pegawai', PegawaiController::class);
         Route::resource('rekening', RekeningController::class);
@@ -45,6 +46,8 @@ Route::middleware('auth:pegawai')->group(function () {
         Route::delete('purchase-order/{purchase_order}/detail/{detail}', [PurchaseOrderController::class, 'detailDestroy'])->name('purchase-order.detail.destroy');
         Route::resource('invoice', InvoiceController::class);
         Route::get('invoice/{invoice}/print', [InvoiceController::class, 'print'])->name('invoice.print');
+        Route::resource('machine-reports', MachineReportController::class)
+         ->only(['index', 'show']);
     });
 
     Route::middleware(['jabatan:Direksi,Pengemudi,Sekretaris,Manajer'])->group(function () {

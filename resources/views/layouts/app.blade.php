@@ -246,6 +246,13 @@
         @endif
 
         {{-- Surat Jalan: Untuk Pengemudi, Staf, Manajer, Direksi --}}
+        @if(in_array($jabatan, ['Pengemudi', 'Sekretaris', 'Manajer', 'Direksi']))
+            <a href="{{ route('surat-jalan.index') }}"
+               class="nav-link {{ request()->routeIs('surat-jalan.*') ? 'active' : '' }}">
+                <i class="bi bi-truck"></i> Surat Jalan
+            </a>
+        @endif
+
         @if(in_array($jabatan, ['Direksi', 'Manajer', 'Sekretaris', 'Staf IT']))
             <a href="{{ route('absensi.index') }}"
                class="nav-link {{ request()->routeIs('absensi.*') ? 'active' : '' }}">
@@ -253,12 +260,13 @@
             </a>
         @endif
 
+
         @if(in_array($jabatan, ['Pengemudi', 'Sekretaris', 'Manajer', 'Direksi']))
-            <a href="{{ route('surat-jalan.index') }}"
-               class="nav-link {{ request()->routeIs('surat-jalan.*') ? 'active' : '' }}">
-                <i class="bi bi-truck"></i> Surat Jalan
+            <a href="{{ route('machine-reports.index') }}" class="nav-link ...">
+                <i class="bi bi-receipt "></i> Laporan
             </a>
         @endif
+        
     </div>
 </nav>
 
