@@ -32,12 +32,12 @@ class MachineReportController extends Controller
         $statuses = MachineReport::distinct()->pluck('machine_status');
         $shifts   = MachineReport::distinct()->pluck('shift');
 
-        return view('machine-reports.index', compact('reports', 'statuses', 'shifts'));
+        return view('machine-report.machine-reports-index', compact('reports', 'statuses', 'shifts'));
     }
 
     public function show(MachineReport $machineReport)
     {
         $machineReport->load('pegawai');
-        return view('machine-reports.show', compact('machineReport'));
+        return view('machine-report.machine-reports-show', compact('machineReport'));
     }
 }
