@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class MachineReportController extends Controller
+class AuthController extends Controller
 {
     // ── POST /api/reports ─────────────────────────────────────────────────
     public function store(Request $request): JsonResponse
