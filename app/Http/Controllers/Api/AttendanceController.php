@@ -12,9 +12,10 @@ class AttendanceController extends Controller
     {
         $request->validate([
             'operator_id' => 'required|exists:pegawais,Id_Pegawai',
-            'tipe'        => 'required|in:masuk,pulang',
+            'jenis'       => 'required|in:masuk,pulang',
             'latitude'    => 'required|numeric',
             'longitude'   => 'required|numeric',
+            'shift'       => 'nullable|string',
             'keterangan'  => 'nullable|string',
         ]);
 
@@ -24,13 +25,15 @@ class AttendanceController extends Controller
             'waktu'      => now(),
             'latitude'   => $request->latitude,
             'longitude'  => $request->longitude,
-            'keterangan' => $request->keterangan,
+            'keterangan' => $request->shift,
             // foto_path diisi nanti setelah Bug #1 (upload foto) diselesaikan
         ]);
 
         return response()->json([
-            'message' => 'Absensi berhasil dicatat',
-            'data'    => $absensi,
+            'success'       => true,
+            'message'       => 'Absensi berhasil dicatat',
+            'attendance_id' => (string) $absensi->id,
+            'data'          => $absensi,
         ], 201);
     }
 
