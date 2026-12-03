@@ -206,7 +206,7 @@
         @endphp
 
         
-        @if(in_array($jabatan, ['Staf IT', 'Direksi', 'Manajer', 'Sekretaris', 'Bendahara', 'Staf']))
+        @if(in_array($jabatan, ['Staf IT', 'Direksi', 'Manajer', 'Sekretaris', 'Bendahara']))
             <p class="nav-section">Master Data</p>
             
 
@@ -234,7 +234,7 @@
         <p class="nav-section">Transaksi</p>
 
         {{-- Purchase Order & Invoice: Untuk Sekretaris, Bendahara, Staf, Manajer, Direksi --}}
-        @if(in_array($jabatan, ['Sekretaris', 'Bendahara', 'Staf', 'Manajer', 'Direksi']))
+        @if(in_array($jabatan, ['Sekretaris', 'Bendahara', 'Manajer', 'Direksi']))
             <a href="{{ route('purchase-order.index') }}"
                class="nav-link {{ request()->routeIs('purchase-order.*') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-text"></i> Purchase Order
