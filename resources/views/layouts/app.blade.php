@@ -261,7 +261,7 @@
         @endif
 
 
-        @if(in_array($jabatan, ['Sekretaris', 'Manajer', 'Direksi']))
+        @if(in_array($jabatan, ['Sekretaris', 'Manajer', 'Direksi', 'Bendahara']))
             <a href="{{ route('machine-reports.index') }}" class="nav-link ...">
                 <i class="bi bi-receipt "></i> Laporan
             </a>
