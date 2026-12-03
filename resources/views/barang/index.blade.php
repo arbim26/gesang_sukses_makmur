@@ -12,8 +12,8 @@
         Total <strong>{{ $barangs->total() }}</strong> barang
     </p>
     @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
-        <a href="{{ route('pegawai.create') }}" class="btn btn-accent">
-            <i class="bi bi-plus-lg"></i> Tambah Pegawai
+        <a href="{{ route('barang.create') }}" class="btn btn-accent">
+            <i class="bi bi-plus-lg"></i> Tambah Barang
         </a>
     @endif
 </div>
