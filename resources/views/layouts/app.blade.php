@@ -179,34 +179,6 @@
             opacity: 0 !important;
             transition: opacity 0.25s ease !important;
         }
-        .pagination {
-            margin-bottom: 0;
-            gap: 2px;
-        }
-        .pagination .page-item .page-link {
-            border-radius: 6px !important;
-            font-size: .78rem;
-            padding: .3rem .65rem;
-            color: var(--accent);
-            border-color: var(--border);
-            line-height: 1.4;
-            min-width: 30px;
-            text-align: center;
-        }
-        .pagination .page-item.active .page-link {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-        .pagination .page-item.disabled .page-link {
-            color: var(--text-muted);
-            border-color: var(--border);
-        }
-        .pagination .page-item .page-link:hover:not(.active) {
-            background: var(--accent-lt);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .main-wrap { margin-left: 0; }
