@@ -1,7 +1,6 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Application Name
@@ -99,6 +98,10 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'attendance_latitude' => env('ATTENDANCE_LATITUDE'),
+    'attendance_longitude' => env('ATTENDANCE_LONGITUDE'),
+    'attendance_radius_meters' => (int) env('ATTENDANCE_RADIUS_METERS', 0),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
@@ -122,5 +125,4 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
-
 ];

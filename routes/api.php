@@ -6,8 +6,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MachineReportController;
 use Illuminate\Support\Facades\Route;
 
-// ── Reports (publik sementara, tambah auth:api jika perlu) ────────────────
-Route::prefix('reports')->group(function () {
+// ── Reports (dilindungi JWT) ─────────────────────────────────────────────
+Route::middleware(['auth:api', 'throttle:30,1'])->prefix('reports')->group(function () {
     Route::post('/',      [MachineReportController::class, 'store']);
     Route::get('/',       [MachineReportController::class, 'index']);
     Route::get('/{id}',   [MachineReportController::class, 'show']);
@@ -15,7 +15,7 @@ Route::prefix('reports')->group(function () {
 
 // ── Auth (publik) ─────────────────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
-    Route::post('login',  [AuthController::class, 'login']);
+    Route::post('login',  [AuthController::class, 'login'])->middleware('throttle:5,1');
 
     Route::middleware('auth:api')->group(function () {
         Route::post('logout',  [AuthController::class, 'logout']);
@@ -24,8 +24,8 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// ── Attendance (Android ShiftSnap) – tanpa auth agar offline-first tetap bisa ──
-Route::prefix('attendance')->group(function () {
+// ── Attendance (Android ShiftSnap, dilindungi JWT) ──────────────────────
+Route::middleware(['auth:api', 'throttle:30,1'])->prefix('attendance')->group(function () {
     Route::post('/', [AttendanceController::class, 'store']);
     Route::get('/',  [AttendanceController::class, 'index']);
 });

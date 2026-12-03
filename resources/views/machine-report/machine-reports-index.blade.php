@@ -93,7 +93,7 @@
                         </td>
                         <td>{{ $r->machine_name }}</td>
                         <td>
-                            <span class="badge badge-light border">{{ $r->shift }}</span>
+                            <span class="badge badge-secondary">{{ $r->shift }}</span>
                         </td>
                         <td>
                             @php
@@ -116,12 +116,16 @@
                             </small>
                         </td>
                         <td class="text-center">
-                            @if($r->has_photo)
-                                <i class="fas fa-image text-info" title="Ada foto"></i>
-                            @else
-                                <span class="text-muted">–</span>
-                            @endif
-                        </td>
+                        @if($r->photo_path)
+                            <a href="{{ asset('storage/' . $r->photo_path) }}" target="_blank" title="Lihat Foto">
+                                <img src="{{ asset('storage/' . $r->photo_path) }}"
+                                    alt="Foto Mesin"
+                                    style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;">
+                            </a>
+                        @else
+                            <span class="badge badge-secondary" style="font-size:0.7rem;">Tidak ada foto</span>
+                        @endif
+                    </td>
                         <td>
                             <a href="{{ route('machine-reports.show', $r) }}"
                                class="btn btn-sm btn-outline-primary py-0 px-2">

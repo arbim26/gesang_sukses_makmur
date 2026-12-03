@@ -20,15 +20,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            RekeningSeeder::class,
-            PegawaiSeeder::class,
-            CustomerSeeder::class,
-            BarangSeeder::class,
-            PurchaseOrderSeeder::class,
-            InvoiceSeeder::class,
-            DetailInvoiceSeeder::class,
-            SuratJalanSeeder::class,
-        ]);
+        $this->call(PresentationSeeder::class);
     }
 }

@@ -11,7 +11,7 @@
         <a href="{{ route('surat-jalan.edit', encode_id($suratJalan->No_SJ)) }}" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-pencil me-1"></i> Edit
         </a>
-        <a href="{{ route('surat-jalan.print', encode_id($suratJalan->No_SJ)) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('surat-jalan.print', encode_id($suratJalan->No_SJ)) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
     </div>
@@ -32,7 +32,7 @@
 
                     <dt class="text-muted mt-2" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">No. PO</dt>
                     <dd>
-                        <a href="{{ route('purchase-order.show', $suratJalan->No_PO) }}"
+                        <a href="{{ route('purchase-order.show', encode_id($suratJalan->No_PO)) }}"
                            style="color:var(--accent);text-decoration:none;">
                             {{ $suratJalan->No_PO }}
                         </a>
@@ -66,7 +66,7 @@
             <div class="card-body p-3">
                 @foreach($suratJalan->purchaseOrder->invoices as $inv)
                 <div class="d-flex justify-content-between align-items-center">
-                    <a href="{{ route('invoice.show', $inv->No_Invoice) }}"
+                    <a href="{{ route('invoice.show', encode_id($inv->No_Invoice)) }}"
                        style="font-weight:500;color:var(--accent);text-decoration:none;">
                         {{ $inv->No_Invoice }}
                     </a>

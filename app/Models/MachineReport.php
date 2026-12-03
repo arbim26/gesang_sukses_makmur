@@ -17,6 +17,7 @@ class MachineReport extends Model
         'machine_status',
         'notes',
         'has_photo',
+        'photo_path',
         'reported_at',
     ];
 

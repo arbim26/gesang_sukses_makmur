@@ -42,17 +42,6 @@
     z-index: 100;
   }
   .toolbar span { flex: 1; font-weight: 500; opacity: 0.85; }
-  .btn-back {
-    background: transparent;
-    color: rgba(255,255,255,0.6);
-    border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-    text-decoration: none;
-    font-family: 'DM Sans', sans-serif;
-  }
   .btn-print {
     background: var(--navy);
     color: #fff;
@@ -66,16 +55,6 @@
     letter-spacing: 0.3px;
   }
   .btn-print:hover { background: #b5830a; }
-
-  /* ── PAGE ── */
-  .page {
-    width: 210mm;
-    min-height: 297mm;
-    margin: 24px auto;
-    background: #fff;
-    padding: 14mm 16mm 14mm 16mm;
-    box-shadow: 0 2px 32px rgba(13,31,78,0.10);
-  }
 
   /* ── HEADER BAND ── */
   .header-band {
@@ -310,7 +289,6 @@
 <body>
 
 <div class="toolbar no-print">
-  <a href="{{ route('surat-jalan.show', $suratJalan->No_SJ) }}" class="btn-back">← Kembali</a>
   <span>Surat Jalan {{ $suratJalan->No_SJ }}</span>
   <button class="btn-print" onclick="window.print()">🖨 Cetak</button>
 </div>

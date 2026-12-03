@@ -184,7 +184,7 @@
                                 {{ \Carbon\Carbon::parse($inv->tanggal_terbit)->format('d M Y') }}
                             </td>
                             <td>
-                                <a href="{{ route('purchase-order.show', encode_id($inv->No_Invoice)) }}"
+                                <a href="{{ route('purchase-order.show', encode_id($inv->No_PO)) }}"
                                    style="color:var(--text-secondary,#6b7280);text-decoration:none;font-size:.8rem;">
                                     {{ $inv->No_PO }}
                                 </a>

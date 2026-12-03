@@ -71,8 +71,10 @@
                                 <tr>
                                     <th class="text-muted">Foto Terlampir</th>
                                     <td>
-                                        @if($machineReport->has_photo)
-                                            <span class="text-success"><i class="fas fa-check-circle mr-1"></i>Ada</span>
+                                        @if($machineReport->photo_path)
+                                            <a href="{{ asset('storage/' . $machineReport->photo_path) }}" target="_blank" class="text-success">
+                                                <i class="fas fa-check-circle mr-1"></i>Lihat foto
+                                            </a>
                                         @else
                                             <span class="text-muted">Tidak ada</span>
                                         @endif

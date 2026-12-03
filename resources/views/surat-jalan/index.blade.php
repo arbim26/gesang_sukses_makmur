@@ -182,7 +182,7 @@
                         <td><code style="font-size:.8rem;">{{ $sj->No_SJ }}</code></td>
                         <td style="color:var(--text-muted);">{{ \Carbon\Carbon::parse($sj->Tanggal)->format('d M Y') }}</td>
                         <td>    
-                            <a href="{{ route('purchase-order.show', $sj->No_PO) }}"
+                            <a href="{{ route('purchase-order.show', encode_id($sj->No_PO)) }}"
                                style="font-size:.8rem;color:var(--accent);text-decoration:none;">
                                 {{ $sj->No_PO }}
                             </a>

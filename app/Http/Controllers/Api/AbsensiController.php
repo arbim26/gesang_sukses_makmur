@@ -112,27 +112,4 @@ class AbsensiController extends Controller
             'created_at'  => $a->created_at?->toIso8601String(),
         ];
     }
-
-    public function store(Request $request)
-    {
-    $request->validate([
-        'tipe'  => 'required|in:masuk,pulang',
-        'waktu' => 'nullable|date',
-        // tambahkan field lain sesuai tabel absensi
-    ]);
-
-    $pegawai = auth()->user(); // dari JWT middleware
-
-    $absensi = Absensi::create([
-        'Id_Pegawai' => $pegawai->Id_Pegawai,
-        'tipe'       => $request->tipe,
-        'waktu'      => $request->waktu ?? now(),
-        // field lain...
-    ]);
-
-    return response()->json([
-        'message' => 'Absensi berhasil dicatat',
-        'data'    => $absensi,
-    ], 201);
-}
 }

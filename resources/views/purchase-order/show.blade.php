@@ -14,7 +14,7 @@
     @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
     <div class="d-flex gap-2">
         @if(!$po->invoices->count())
-        <a href="{{ route('purchase-order.edit', ($po->No_PO)) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('purchase-order.edit', encode_id($po->No_PO)) }}" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-pencil me-1"></i> Edit PO
         </a>
         @endif
@@ -140,7 +140,7 @@
                                     <i class="bi bi-pencil"></i>
                                 </button>
 
-                                <form action="{{ route('purchase-order.detail.destroy', [$po->No_PO, $d->id]) }}"
+                                <form action="{{ route('purchase-order.detail.destroy', [encode_id($po->No_PO), $d->id]) }}"
                                       method="POST" class="d-inline"
                                       onsubmit="return confirm('Hapus barang ini dari PO?')">
                                     @csrf @method('DELETE')
@@ -187,7 +187,7 @@
                         @foreach($po->invoices as $inv)
                         <tr>
                             <td>
-                                <a href="{{ route('invoice.show', $inv->No_Invoice) }}"
+                                <a href="{{ route('invoice.show', encode_id($inv->No_Invoice)) }}"
                                    style="font-size:.8rem;color:var(--accent);text-decoration:none;">
                                     {{ $inv->No_Invoice }}
                                 </a>
@@ -223,7 +223,7 @@
                     <tbody>
                         <tr>
                             <td>
-                                <a href="{{ route('surat-jalan.show', $sj->No_SJ) }}"
+                                <a href="{{ route('surat-jalan.show', encode_id($sj->No_SJ)) }}"
                                    style="font-size:.8rem;color:var(--accent);text-decoration:none;">
                                     {{ $sj->No_SJ }}
                                 </a>
@@ -252,7 +252,7 @@
                 </h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form action="{{ route('purchase-order.detail.store', $po->No_PO) }}" method="POST" id="formTambah">
+            <form action="{{ route('purchase-order.detail.store', encode_id($po->No_PO)) }}" method="POST" id="formTambah">
                 @csrf
                 <div class="modal-body p-4">
 

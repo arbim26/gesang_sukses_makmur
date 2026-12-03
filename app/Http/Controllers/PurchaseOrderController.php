@@ -88,25 +88,36 @@ class PurchaseOrderController extends Controller
     {
         $po = PurchaseOrder::findOrFail(decode_id($hash));
 
-        $request->validate([
+        $validated = $request->validate([
+            'Id_Cust' => 'required|exists:customers,Id_Cust',
+            'PO_Date' => 'required|date',
+            'Delivery_date' => 'nullable|date|after_or_equal:PO_Date',
+            'Note' => 'nullable|string',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
-    
-        $data = $request->all();
-    
-        if ($request->hasFile('attachment')) {
-            if ($po->attachment && Storage::disk('public')->exists($po->attachment)) {
-                Storage::disk('public')->delete($po->attachment);
+
+        $oldAttachment = $po->attachment;
+
+        DB::transaction(function () use ($request, $po, $validated, $oldAttachment) {
+            $data = [
+                'Id_Cust' => $validated['Id_Cust'],
+                'PO_Date' => $validated['PO_Date'],
+                'Delivery_date' => $validated['Delivery_date'] ?? null,
+                'Note' => $validated['Note'] ?? null,
+            ];
+
+            if ($request->hasFile('attachment')) {
+                $file = $request->file('attachment');
+                $fileName = 'PO_' . time() . '_' . $file->getClientOriginalName();
+                $data['attachment'] = $file->storeAs('attachments/po', $fileName, 'public');
             }
-    
-            $file = $request->file('attachment');
-            $fileName = 'PO_' . time() . '_' . $file->getClientOriginalName();
-            $filePath = $file->storeAs('attachments/po', $fileName, 'public');
-            
-            $data['attachment'] = $filePath;
+
+            $po->update($data);
+        });
+
+        if ($request->hasFile('attachment') && $oldAttachment && Storage::disk('public')->exists($oldAttachment)) {
+            Storage::disk('public')->delete($oldAttachment);
         }
-    
-        $po->update($data);
 
         return redirect()->route('purchase-order.show', $hash)
             ->with('success', 'Purchase Order berhasil diperbarui.');
@@ -132,85 +143,88 @@ class PurchaseOrderController extends Controller
 
     public function detailStore(Request $request, string $id)
     {
-        $po = PurchaseOrder::with('details')->findOrFail($id);
+        $po = PurchaseOrder::with('details')->findOrFail(decode_id($id));
 
         if ($po->invoices()->exists()) {
             return redirect()->route('purchase-order.show', $id)
                 ->with('error', 'Purchase Order yang sudah memiliki Invoice tidak dapat diubah.');
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'No_Barang' => 'required|exists:barangs,Kode_Barang',
             'Qty' => 'required|integer|min:1',
             'Metode' => 'nullable|string|max:100',
         ]);
 
-        $barang = Barang::findOrFail($request->No_Barang);
-        $amount = $request->Qty * $barang->Unit_Price;
+        DB::transaction(function () use ($po, $validated) {
+            $barang = Barang::findOrFail($validated['No_Barang']);
 
-        DetailInvoice::create([
-            'No_PO' => $po->No_PO,
-            'No_Barang' => $request->No_Barang,
-            'Qty' => $request->Qty,
-            'Unit_Price' => $barang->Unit_Price,
-            'Amount' => $amount,
-            'Metode' => $request->Metode,
-        ]);
+            DetailInvoice::create([
+                'No_PO' => $po->No_PO,
+                'No_Barang' => $validated['No_Barang'],
+                'Qty' => $validated['Qty'],
+                'Unit_Price' => $barang->Unit_Price,
+                'Amount' => $validated['Qty'] * $barang->Unit_Price,
+                'Metode' => $validated['Metode'] ?? null,
+            ]);
 
-        $this->recalcPO($po);
+            $this->recalcPO($po);
+        });
 
-        return redirect()->back()->with('success', 'Barang "'.$barang->Nama_Barang.'" berhasil ditambahkan.');
+        return redirect()->back()->with('success', 'Barang berhasil ditambahkan.');
     }
 
     public function detailUpdate(Request $request, string $id, int $detailId)
     {
         $po = PurchaseOrder::where('No_PO', decode_id($id))->firstOrFail();
 
-        $detail = DetailInvoice::where('id', (int)$detailId)
-            ->where('No_PO', $po->No_PO)
-            ->firstOrFail();
-    
-        if ($po->invoices()->exists()) {
-            return redirect()->route('purchase-order.show', $po->No_PO)
-                ->with('error', 'Purchase Order yang sudah memiliki Invoice tidak dapat diubah.');
-        }
-    
-        $request->validate([
-            'No_Barang'  => 'required|exists:barangs,Kode_Barang',
-            'Qty'        => 'required|numeric|min:1',
-            'Unit_Price' => 'required|numeric|min:0',
-            'Metode'     => 'nullable|string|max:100',
-        ]);
-    
-        $detail = DetailInvoice::where('id', $detailId)
-            ->where('No_PO', $po->No_PO)
-            ->firstOrFail();
-    
-        $detail->update([
-            'No_Barang'  => $request->No_Barang,
-            'Qty'        => $request->Qty,
-            'Unit_Price' => $request->Unit_Price,
-            'Amount'     => $request->Qty * $request->Unit_Price,
-            'Metode'     => $request->Metode,
-        ]);
-    
-        $this->recalcPO($po);
-    
-        return redirect()->back()->with('success', 'Detail barang berhasil diperbarui.');
-    }
-
-    public function detailDestroy(string $id, int $detailId)
-    {
-        $po = PurchaseOrder::findOrFail($id);
-
         if ($po->invoices()->exists()) {
             return redirect()->route('purchase-order.show', $id)
                 ->with('error', 'Purchase Order yang sudah memiliki Invoice tidak dapat diubah.');
         }
 
-        DetailInvoice::where('id', $detailId)->where('No_PO', $po->No_PO)->delete();
+        $validated = $request->validate([
+            'No_Barang' => 'required|exists:barangs,Kode_Barang',
+            'Qty' => 'required|integer|min:1',
+            'Metode' => 'nullable|string|max:100',
+        ]);
 
-        $this->recalcPO($po);
+        DB::transaction(function () use ($po, $detailId, $validated) {
+            $detail = DetailInvoice::where('id', $detailId)
+                ->where('No_PO', $po->No_PO)
+                ->firstOrFail();
+            $barang = Barang::findOrFail($validated['No_Barang']);
+
+            $detail->update([
+                'No_Barang' => $validated['No_Barang'],
+                'Qty' => $validated['Qty'],
+                'Unit_Price' => $barang->Unit_Price,
+                'Amount' => $validated['Qty'] * $barang->Unit_Price,
+                'Metode' => $validated['Metode'] ?? null,
+            ]);
+
+            $this->recalcPO($po);
+        });
+
+        return redirect()->back()->with('success', 'Detail barang berhasil diperbarui.');
+    }
+
+    public function detailDestroy(string $id, int $detailId)
+    {
+        $po = PurchaseOrder::findOrFail(decode_id($id));
+
+        if ($po->invoices()->exists()) {
+            return redirect()->route('purchase-order.show', encode_id($po->No_PO))
+                ->with('error', 'Purchase Order yang sudah memiliki Invoice tidak dapat diubah.');
+        }
+
+        DB::transaction(function () use ($po, $detailId) {
+            DetailInvoice::where('id', $detailId)
+                ->where('No_PO', $po->No_PO)
+                ->delete();
+
+            $this->recalcPO($po);
+        });
 
         return redirect()->back()->with('success', 'Detail barang berhasil dihapus.');
     }

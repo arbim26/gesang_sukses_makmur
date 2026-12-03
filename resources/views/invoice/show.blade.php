@@ -12,7 +12,7 @@
         <i class="bi bi-arrow-left me-1"></i> Kembali ke daftar
     </a>
     <div class="d-flex gap-2">
-        <a href="{{ route('invoice.print', encode_id($invoice->No_Invoice)) }}" class="btn btn-sm btn-outline-secondary">
+        <a href="{{ route('invoice.print', encode_id($invoice->No_Invoice)) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
         @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
@@ -39,7 +39,7 @@
                 <div class="row g-2 mb-4" style="font-size:.875rem;">
                     <div class="col-sm-3 text-muted">No. PO</div>
                     <div class="col-sm-9">
-                        <a href="{{ route('purchase-order.show', $invoice->No_PO) }}"
+                        <a href="{{ route('purchase-order.show', encode_id($invoice->No_PO)) }}"
                            style="color:var(--accent);text-decoration:none;">
                             {{ $invoice->No_PO }}
                         </a>
