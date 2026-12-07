@@ -49,7 +49,7 @@ class MachineReportController extends Controller
         $photoPath = null;
         if ($request->hasFile('foto')) {
             $photoPath = $request->file('foto')
-                ->store('machine-reports', 'public');
+                ->store('absensi', 'public');
         }
 
         // Fix: tangkap kegagalan query agar respons tidak membocorkan detail internal.
