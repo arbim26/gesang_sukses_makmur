@@ -7,7 +7,6 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class MachineReportController extends Controller
@@ -22,71 +21,36 @@ class MachineReportController extends Controller
             'shift'          => 'required|string|max:30',
             'machine_status' => 'required|string|max:50',
             'notes'          => 'nullable|string',
-            'has_photo'      => 'nullable',
-            'photo'          => 'nullable|image|max:10240',
-            'foto'           => 'nullable|image|max:10240',
-            // Fix: validasi seluruh indikator pemeriksaan mesin.
-            'cek_pelumas'    => 'nullable|boolean',
-            'cek_suhu'       => 'nullable|boolean',
-            'cek_listrik'    => 'nullable|boolean',
-            'cek_bersih'     => 'nullable|boolean',
+            'has_photo'      => 'required|in:0,1,true,false',
+            'photo'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'reported_at'    => 'required|integer',
         ]);
 
         $pegawai = auth('api')->user();
-        // Fix: guard jika token tidak valid atau expired.
-        if (!$pegawai) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated.',
-            ], 401);
-        }
-
         $reportCode = 'RPT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
-        $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
-            ->setTimezone('Asia/Jakarta');
+        $reportedAt = Carbon::createFromTimestampMs($validated['reported_at'], 'Asia/Jakarta');
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('machine-reports', 'public')
+            : null;
 
-        $photoPath = null;
-        $file = $request->file('photo') ?? $request->file('foto');
-        if ($file) {
-            $photoPath = $file->store('absensi', 'public');
-        }
-
-        // Fix: tangkap kegagalan query agar respons tidak membocorkan detail internal.
-        try {
-            DB::table('machine_reports')->insert([
-                'report_code'    => $reportCode,
-                'id_pegawai'     => $pegawai->Id_Pegawai,
-                'machine_name'   => $validated['machine_name'],
-                'shift'          => $validated['shift'],
-                'machine_status' => $validated['machine_status'],
-                'notes'          => $validated['notes'] ?? '',
-                'has_photo'      => $request->boolean('has_photo'),
-                'photo_path'     => $photoPath,
-                // Fix: simpan hasil pemeriksaan sebagai boolean.
-                'cek_pelumas'    => filter_var($request->input('cek_pelumas'), FILTER_VALIDATE_BOOLEAN),
-                'cek_suhu'       => filter_var($request->input('cek_suhu'), FILTER_VALIDATE_BOOLEAN),
-                'cek_listrik'    => filter_var($request->input('cek_listrik'), FILTER_VALIDATE_BOOLEAN),
-                'cek_bersih'     => filter_var($request->input('cek_bersih'), FILTER_VALIDATE_BOOLEAN),
-                'reported_at'    => $reportedAt,
-                'created_at'     => now(),
-                'updated_at'     => now(),
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            Log::error('MachineReport insert error: ' . $e->getMessage());
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal menyimpan laporan ke database.',
-                'error'   => config('app.debug') ? $e->getMessage() : null,
-            ], 500);
-        }
+        DB::table('machine_reports')->insert([
+            'report_code'    => $reportCode,
+            'id_pegawai'     => $pegawai->Id_Pegawai,
+            'machine_name'   => $validated['machine_name'],
+            'shift'          => $validated['shift'],
+            'machine_status' => $validated['machine_status'],
+            'notes'          => $validated['notes'] ?? '',
+            'has_photo'      => $photoPath !== null,
+            'photo_path'     => $photoPath,
+            'reported_at'    => $reportedAt,
+            'created_at'     => now(),
+            'updated_at'     => now(),
+        ]);
 
         return response()->json([
             'success'          => true,
             'message'          => 'Laporan shift berhasil disimpan.',
             'report_id'        => $reportCode,
-            'foto_url'         => $photoPath ? asset('storage/' . $photoPath) : null,
             'server_timestamp' => now()->toIso8601String(),
         ], 201);
     }
@@ -97,14 +61,6 @@ class MachineReportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $pegawai = auth('api')->user();
-        // Fix: guard jika token tidak valid atau expired.
-        if (!$pegawai) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated.',
-            ], 401);
-        }
-
         $limit = (int) $request->query('limit', 20);
         $limit = max(1, min($limit, 100));
 
@@ -121,11 +77,6 @@ class MachineReportController extends Controller
             'shift'            => $item->shift,
             'machine_status'   => $item->machine_status,
             'notes'            => $item->notes,
-            // Fix: kembalikan seluruh indikator pemeriksaan pada index.
-            'cek_pelumas'      => (bool) $item->cek_pelumas,
-            'cek_suhu'         => (bool) $item->cek_suhu,
-            'cek_listrik'      => (bool) $item->cek_listrik,
-            'cek_bersih'       => (bool) $item->cek_bersih,
             'has_photo'        => (bool) $item->has_photo,
             'reported_at'      => Carbon::parse($item->reported_at)->toIso8601String(),
             'foto_url'         => $item->photo_path ? asset('storage/' . $item->photo_path) : null,
@@ -144,14 +95,6 @@ class MachineReportController extends Controller
     public function show(string $id): JsonResponse
     {
         $pegawai = auth('api')->user();
-        // Fix: guard jika token tidak valid atau expired.
-        if (!$pegawai) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated.',
-            ], 401);
-        }
-
         $report = DB::table('machine_reports')
             ->where('report_code', $id)
             ->where('id_pegawai', $pegawai->Id_Pegawai)
@@ -174,11 +117,6 @@ class MachineReportController extends Controller
             'shift'            => $report->shift,
             'machine_status'   => $report->machine_status,
             'notes'            => $report->notes,
-            // Fix: kembalikan seluruh indikator pemeriksaan pada show.
-            'cek_pelumas'      => (bool) $report->cek_pelumas,
-            'cek_suhu'         => (bool) $report->cek_suhu,
-            'cek_listrik'      => (bool) $report->cek_listrik,
-            'cek_bersih'       => (bool) $report->cek_bersih,
             'has_photo'        => (bool) $report->has_photo,
             'reported_at'      => Carbon::parse($report->reported_at)->toIso8601String(),
             'foto_url'         => $report->photo_path ? asset('storage/' . $report->photo_path) : null,

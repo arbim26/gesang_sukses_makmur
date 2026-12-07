@@ -9,7 +9,20 @@ class MachineReportController extends Controller
 {
     public function index(Request $request)
     {
-        $query = MachineReport::with('pegawai')->latest('reported_at');
+        $query = MachineReport::query()
+            ->select([
+                'id',
+                'report_code',
+                'id_pegawai',
+                'machine_name',
+                'shift',
+                'machine_status',
+                'has_photo',
+                'photo_path',
+                'reported_at',
+            ])
+            ->with('pegawai')
+            ->latest('reported_at');
 
         if ($request->filled('search')) {
             $q = $request->search;
