@@ -22,9 +22,9 @@ class MachineReportController extends Controller
             'shift'          => 'required|string|max:30',
             'machine_status' => 'required|string|max:50',
             'notes'          => 'nullable|string',
-            'has_photo'      => 'required|in:0,1,true,false',
-            // Fix: gunakan nama multipart foto yang dikirim Android.
-            'foto'           => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'has_photo'      => 'nullable',
+            'photo'          => 'nullable|image|max:10240',
+            'foto'           => 'nullable|image|max:10240',
             // Fix: validasi seluruh indikator pemeriksaan mesin.
             'cek_pelumas'    => 'nullable|boolean',
             'cek_suhu'       => 'nullable|boolean',
@@ -47,9 +47,9 @@ class MachineReportController extends Controller
             ->setTimezone('Asia/Jakarta');
 
         $photoPath = null;
-        if ($request->hasFile('foto')) {
-            $photoPath = $request->file('foto')
-                ->store('absensi', 'public');
+        $file = $request->file('photo') ?? $request->file('foto');
+        if ($file) {
+            $photoPath = $file->store('absensi', 'public');
         }
 
         // Fix: tangkap kegagalan query agar respons tidak membocorkan detail internal.

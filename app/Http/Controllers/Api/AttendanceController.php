@@ -17,9 +17,9 @@ class AttendanceController extends Controller
             'longitude'   => 'required|numeric|between:-180,180',
             'shift'       => 'nullable|string',
             'keterangan'  => 'nullable|string|max:500',
-            'foto'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'foto_wajah'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'foto_kerja'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'foto_wajah'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'foto_kerja'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
         $pegawai = auth('api')->user();
