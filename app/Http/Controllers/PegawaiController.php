@@ -34,7 +34,7 @@ class PegawaiController extends Controller
         $request->validate([
             'Id_Pegawai'   => 'required|unique:pegawais,Id_Pegawai|max:20',
             'Nama_Pegawai' => 'required|max:100',
-            'password'     => 'required|min:6', 
+            'password'     => 'required|min:6',
             'Jabatan'      => 'required|in:Staf IT,Direksi,Manajer,Sekretaris,Bendahara,Staf,Pengemudi',
         ]);
 
@@ -49,13 +49,13 @@ class PegawaiController extends Controller
             ->with('success', 'Pegawai berhasil ditambahkan.');
     }
 
-    public function show(string $id)
+    public function show(string $hash)
     {
         $pegawai = Pegawai::with([
             'invoicesSebagaiCEO.purchaseOrder.customer',
             'invoicesSebagaiSekretaris.purchaseOrder.customer',
             'suratJalans.purchaseOrder.customer',
-        ])->findOrFail($id);
+        ])->findOrFail(decode_id($hash));
 
         return view('pegawai.show', compact('pegawai'));
     }
@@ -75,9 +75,9 @@ class PegawaiController extends Controller
         ]);
 
         $pegawai = Pegawai::findOrFail(decode_id($hash));
-        
+
         $data = $request->only('Nama_Pegawai', 'Jabatan');
-        
+
         // Update password hanya jika kolom diisi pada form
         if ($request->filled('password')) {
             $data['password'] = bcrypt($request->password);
@@ -95,22 +95,22 @@ class PegawaiController extends Controller
             return redirect()->route('pegawai.index')
                 ->with('error', 'Anda tidak diperbolehkan menghapus akun Anda sendiri yang sedang aktif digunakan.');
         }
-    
+
         $pegawai = Pegawai::withCount([
             'invoicesSebagaiCEO',
             'invoicesSebagaiSekretaris',
             'suratJalans',
         ])->findOrFail($id);
-    
+
         $terkait = $pegawai->invoices_sebagai_c_e_o_count
                  + $pegawai->invoices_sebagai_sekretaris_count
                  + $pegawai->surat_jalans_count;
-    
+
         if ($terkait > 0) {
             return redirect()->route('pegawai.index')
                 ->with('error', 'Pegawai tidak dapat dihapus karena masih terkait data transaksi.');
         }
-    
+
         $pegawai->delete();
         return redirect()->route('pegawai.index')->with('success', 'Pegawai berhasil dihapus.');
     }
@@ -121,7 +121,7 @@ class PegawaiController extends Controller
     public function generateId(Request $request)
     {
         $jabatan = $request->query('jabatan');
-        
+
         if (!array_key_exists($jabatan, $this->jabatanPrefix)) {
             return response()->json(['id' => '']);
         }
