@@ -12,6 +12,8 @@ class Absensi extends Model
     protected $fillable = [
         'Id_Pegawai',
         'tipe',
+        // Fix: izinkan shift tersimpan melalui Absensi::create().
+        'shift',
         'waktu',
         'foto_path',
         'foto_wajah_path',

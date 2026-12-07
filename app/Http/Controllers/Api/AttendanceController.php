@@ -58,6 +58,8 @@ class AttendanceController extends Controller
         $absensi = Absensi::create([
             'Id_Pegawai' => $pegawai->Id_Pegawai,
             'tipe'       => $validated['tipe'],
+            // Fix: simpan shift yang sudah divalidasi agar tidak hilang.
+            'shift'      => $validated['shift'] ?? null,
             'waktu'      => now(),
             'foto_path'  => $fotoPath,
             'foto_wajah_path' => $fotoWajahPath,
@@ -130,6 +132,8 @@ class AttendanceController extends Controller
             'attendance_id' => (string) $a->id,
             'Id_Pegawai'    => $a->Id_Pegawai,
             'tipe'          => $a->tipe,
+            // Fix: sertakan shift pada response absensi.
+            'shift'         => $a->shift,
             'waktu'         => $a->waktu?->toIso8601String(),
             'foto_url'      => $a->foto_path ? asset('storage/' . $a->foto_path) : null,
             'foto_lokasi_url' => $a->foto_path ? asset('storage/' . $a->foto_path) : null,
