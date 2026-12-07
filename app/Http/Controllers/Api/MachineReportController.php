@@ -21,7 +21,7 @@ class MachineReportController extends Controller
             'shift'          => 'required|string|max:30',
             'machine_status' => 'required|string|max:50',
             'notes'          => 'nullable|string',
-            'has_photo'      => 'required|boolean',
+            'has_photo'      => 'required|in:0,1,true,false',
             'photo'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'reported_at'    => 'required|integer',
         ]);
@@ -73,6 +73,13 @@ class MachineReportController extends Controller
             'success'          => true,
             'message'          => "{$item->machine_name} ({$item->shift}) - {$item->machine_status}",
             'report_id'        => $item->report_code,
+            'machine_name'     => $item->machine_name,
+            'shift'            => $item->shift,
+            'machine_status'   => $item->machine_status,
+            'notes'            => $item->notes,
+            'has_photo'        => (bool) $item->has_photo,
+            'reported_at'      => Carbon::parse($item->reported_at)->toIso8601String(),
+            'foto_url'         => $item->photo_path ? asset('storage/' . $item->photo_path) : null,
             'server_timestamp' => Carbon::parse($item->created_at)->toIso8601String(),
         ]);
 
@@ -106,6 +113,13 @@ class MachineReportController extends Controller
             'success'          => true,
             'message'          => "{$report->machine_name} ({$report->shift}) - {$report->machine_status}",
             'report_id'        => $report->report_code,
+            'machine_name'     => $report->machine_name,
+            'shift'            => $report->shift,
+            'machine_status'   => $report->machine_status,
+            'notes'            => $report->notes,
+            'has_photo'        => (bool) $report->has_photo,
+            'reported_at'      => Carbon::parse($report->reported_at)->toIso8601String(),
+            'foto_url'         => $report->photo_path ? asset('storage/' . $report->photo_path) : null,
             'server_timestamp' => Carbon::parse($report->created_at)->toIso8601String(),
         ]);
     }
