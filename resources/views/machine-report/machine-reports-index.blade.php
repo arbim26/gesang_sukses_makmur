@@ -116,7 +116,7 @@
                             </small>
                         </td>
                         <td class="text-center">
-                        @if($r->photo_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($r->photo_path))
+                        @if($r->photo_path)
                             <button type="button" class="btn p-0 border-0 bg-transparent"
                                     data-bs-toggle="modal" data-bs-target="#machinePhotoModal"
                                     data-photo-url="{{ asset('storage/' . $r->photo_path) }}"
@@ -124,10 +124,10 @@
                                     aria-label="Perbesar foto laporan {{ $r->report_code }}">
                                 <img src="{{ asset('storage/' . $r->photo_path) }}"
                                      alt="Foto mesin {{ $r->machine_name }}"
+                                     onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
                                      style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;">
+                                <span class="badge badge-warning d-none">Foto gagal dimuat</span>
                             </button>
-                        @elseif($r->photo_path)
-                            <span class="badge badge-warning" style="font-size:0.7rem;">Foto tidak ditemukan</span>
                         @else
                             <span class="badge badge-secondary" style="font-size:0.7rem;">Tidak ada foto</span>
                         @endif

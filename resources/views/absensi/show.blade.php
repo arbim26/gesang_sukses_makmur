@@ -38,7 +38,10 @@
                                     data-photo-url="{{ asset('storage/' . $path) }}"
                                     data-photo-label="{{ $label }}">
                                 <img src="{{ asset('storage/' . $path) }}" alt="{{ $label }}"
-                                     class="d-block mb-1" style="width:160px;height:120px;object-fit:cover;border-radius:4px;">
+                                      class="d-block mb-1"
+                                      onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
+                                      style="width:160px;height:120px;object-fit:cover;border-radius:4px;">
+                                  <span class="badge bg-warning d-none">Foto gagal dimuat</span>
                                 <small class="text-muted">{{ $label }}</small>
                             </button>
                         @endif

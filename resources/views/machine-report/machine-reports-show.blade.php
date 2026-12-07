@@ -72,11 +72,19 @@
                                     <th class="text-muted">Foto Terlampir</th>
                                     <td>
                                         @if($machineReport->photo_path)
-                                            <a href="{{ asset('storage/' . $machineReport->photo_path) }}" target="_blank" class="text-success">
-                                                <i class="fas fa-check-circle mr-1"></i>Lihat foto
-                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-success"
+                                                    data-bs-toggle="modal" data-bs-target="#machinePhotoModal"
+                                                    data-photo-url="{{ asset('storage/' . $machineReport->photo_path) }}">
+                                                <i class="fas fa-image mr-1"></i> Lihat foto
+                                            </button>
+                                            <img src="{{ asset('storage/' . $machineReport->photo_path) }}"
+                                                 alt="Foto mesin {{ $machineReport->machine_name }}"
+                                                 class="img-thumbnail d-block mt-2"
+                                                 onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
+                                                 style="max-width:180px;max-height:140px;object-fit:cover;">
+                                            <span class="badge badge-warning d-none">Foto gagal dimuat</span>
                                         @else
-                                            <span class="text-muted">Tidak ada</span>
+                                            <span class="badge badge-secondary">Tidak ada foto</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -100,4 +108,40 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="machinePhotoModal" tabindex="-1" aria-labelledby="machinePhotoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="machinePhotoModalLabel">Foto Laporan Mesin</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="machinePhotoModalImage" src="" alt="Foto laporan mesin" class="img-fluid" style="max-height:75vh;">
+                <p id="machinePhotoModalFallback" class="text-muted d-none mb-0">Foto tidak dapat diakses.</p>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    const machinePhotoModal = document.getElementById('machinePhotoModal');
+    const machinePhotoImage = document.getElementById('machinePhotoModalImage');
+    const machinePhotoFallback = document.getElementById('machinePhotoModalFallback');
+
+    machinePhotoModal.addEventListener('show.bs.modal', event => {
+        machinePhotoImage.src = event.relatedTarget.dataset.photoUrl;
+        machinePhotoImage.classList.remove('d-none');
+        machinePhotoFallback.classList.add('d-none');
+    });
+
+    machinePhotoImage.addEventListener('error', () => {
+        machinePhotoImage.classList.add('d-none');
+        machinePhotoFallback.classList.remove('d-none');
+    });
+
+    machinePhotoModal.addEventListener('hidden.bs.modal', () => machinePhotoImage.removeAttribute('src'));
+</script>
+@endpush

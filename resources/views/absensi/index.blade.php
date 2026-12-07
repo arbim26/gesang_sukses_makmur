@@ -97,14 +97,34 @@
                                 </small>
                             </td>
                             <td>
-                                @if($a->foto_path)
-                                    <a href="{{ asset('storage/' . $a->foto_path) }}" target="_blank">
-                                        <img src="{{ asset('storage/' . $a->foto_path) }}"
-                                             alt="Foto absensi"
-                                             style="width:40px;height:40px;object-fit:cover;border-radius:6px;">
-                                    </a>
+                                @php
+                                    $fotoList = [
+                                        ['Lokasi', $a->foto_path],
+                                        ['Wajah', $a->foto_wajah_path],
+                                        ['Kerja', $a->foto_kerja_path],
+                                    ];
+                                    $adaFoto = collect($fotoList)->contains(fn ($foto) => $foto[1]);
+                                @endphp
+                                @if($adaFoto)
+                                    <div class="d-flex gap-1">
+                                        @foreach($fotoList as [$label, $path])
+                                            @if($path)
+                                                <button type="button" class="btn p-0 border-0 bg-transparent"
+                                                        data-bs-toggle="modal" data-bs-target="#absensiFotoModal"
+                                                        data-photo-url="{{ asset('storage/' . $path) }}"
+                                                        data-photo-label="Foto {{ strtolower($label) }} absensi #{{ $a->id }}"
+                                                        aria-label="Lihat foto {{ strtolower($label) }} absensi #{{ $a->id }}">
+                                                    <img src="{{ asset('storage/' . $path) }}" alt="Foto {{ strtolower($label) }}"
+                                                         title="{{ $label }}"
+                                                         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
+                                                         style="width:40px;height:40px;object-fit:cover;border-radius:4px;">
+                                                    <span class="badge bg-warning d-none">Gagal</span>
+                                                </button>
+                                            @endif
+                                        @endforeach
+                                    </div>
                                 @else
-                                    <span class="text-muted">—</span>
+                                    <span class="badge bg-secondary">Tidak ada foto</span>
                                 @endif
                             </td>
                             <td class="text-center">
@@ -138,4 +158,43 @@
         @endif
     </div>
 </div>
+
+<div class="modal fade" id="absensiFotoModal" tabindex="-1" aria-labelledby="absensiFotoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="absensiFotoModalLabel">Foto Absensi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="absensiFotoModalImage" src="" alt="Foto absensi" class="img-fluid" style="max-height:75vh;">
+                <p id="absensiFotoModalFallback" class="text-muted d-none mb-0">Foto tidak dapat diakses.</p>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    const absensiFotoModal = document.getElementById('absensiFotoModal');
+    const absensiFotoImage = document.getElementById('absensiFotoModalImage');
+    const absensiFotoFallback = document.getElementById('absensiFotoModalFallback');
+    const absensiFotoTitle = document.getElementById('absensiFotoModalLabel');
+
+    absensiFotoModal.addEventListener('show.bs.modal', event => {
+        const trigger = event.relatedTarget;
+        absensiFotoImage.src = trigger.dataset.photoUrl;
+        absensiFotoImage.classList.remove('d-none');
+        absensiFotoFallback.classList.add('d-none');
+        absensiFotoTitle.textContent = trigger.dataset.photoLabel;
+    });
+
+    absensiFotoImage.addEventListener('error', () => {
+        absensiFotoImage.classList.add('d-none');
+        absensiFotoFallback.classList.remove('d-none');
+    });
+
+    absensiFotoModal.addEventListener('hidden.bs.modal', () => absensiFotoImage.removeAttribute('src'));
+</script>
+@endpush

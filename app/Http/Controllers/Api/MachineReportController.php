@@ -51,6 +51,7 @@ class MachineReportController extends Controller
             'success'          => true,
             'message'          => 'Laporan shift berhasil disimpan.',
             'report_id'        => $reportCode,
+            'foto_url'         => $photoPath ? asset('storage/' . $photoPath) : null,
             'server_timestamp' => now()->toIso8601String(),
         ], 201);
     }
