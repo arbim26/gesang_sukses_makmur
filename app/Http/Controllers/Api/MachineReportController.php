@@ -43,27 +43,13 @@ class MachineReportController extends Controller
         }
 
         $reportCode = 'RPT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
-        // Fix: gunakan method Carbon yang kompatibel, dengan fallback epoch ms.
-        try {
-            $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
-                ->setTimezone('Asia/Jakarta');
-        } catch (\Throwable $e) {
-            $reportedAt = Carbon::createFromTimestamp(
-                (int) ($validated['reported_at'] / 1000),
-                'Asia/Jakarta'
-            );
-        }
+        $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
+            ->setTimezone('Asia/Jakarta');
 
-        // Fix: tangkap kegagalan storage dan lanjutkan tanpa foto.
         $photoPath = null;
         if ($request->hasFile('foto')) {
-            try {
-                $photoPath = $request->file('foto')
-                    ->store('machine-reports', 'public');
-            } catch (\Throwable $e) {
-                Log::error('MachineReport foto upload error: ' . $e->getMessage());
-                $photoPath = null;
-            }
+            $photoPath = $request->file('foto')
+                ->store('machine-reports', 'public');
         }
 
         // Fix: tangkap kegagalan query agar respons tidak membocorkan detail internal.
@@ -75,7 +61,7 @@ class MachineReportController extends Controller
                 'shift'          => $validated['shift'],
                 'machine_status' => $validated['machine_status'],
                 'notes'          => $validated['notes'] ?? '',
-                'has_photo'      => $photoPath !== null,
+                'has_photo'      => $request->boolean('has_photo'),
                 'photo_path'     => $photoPath,
                 // Fix: simpan hasil pemeriksaan sebagai boolean.
                 'cek_pelumas'    => filter_var($request->input('cek_pelumas'), FILTER_VALIDATE_BOOLEAN),
