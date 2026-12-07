@@ -28,7 +28,8 @@ class MachineReportController extends Controller
 
         $pegawai = auth('api')->user();
         $reportCode = 'RPT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
-        $reportedAt = Carbon::createFromTimestampMs($validated['reported_at'], 'Asia/Jakarta');
+        $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
+            ->setTimezone('Asia/Jakarta');
         $photoPath = $request->hasFile('photo')
             ? $request->file('photo')->store('machine-reports', 'public')
             : null;
