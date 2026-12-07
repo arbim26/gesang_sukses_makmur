@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class MachineReportController extends Controller
@@ -33,31 +34,67 @@ class MachineReportController extends Controller
         ]);
 
         $pegawai = auth('api')->user();
-        $reportCode = 'RPT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
-        $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
-            ->setTimezone('Asia/Jakarta');
-        $photoPath = $request->hasFile('foto')
-            ? $request->file('foto')->store('machine-reports', 'public')
-            : null;
+        // Fix: guard jika token tidak valid atau expired.
+        if (!$pegawai) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
 
-        DB::table('machine_reports')->insert([
-            'report_code'    => $reportCode,
-            'id_pegawai'     => $pegawai->Id_Pegawai,
-            'machine_name'   => $validated['machine_name'],
-            'shift'          => $validated['shift'],
-            'machine_status' => $validated['machine_status'],
-            'notes'          => $validated['notes'] ?? '',
-            'has_photo'      => $photoPath !== null,
-            'photo_path'     => $photoPath,
-            // Fix: simpan hasil pemeriksaan sebagai boolean.
-            'cek_pelumas'    => filter_var($request->input('cek_pelumas'), FILTER_VALIDATE_BOOLEAN),
-            'cek_suhu'       => filter_var($request->input('cek_suhu'), FILTER_VALIDATE_BOOLEAN),
-            'cek_listrik'    => filter_var($request->input('cek_listrik'), FILTER_VALIDATE_BOOLEAN),
-            'cek_bersih'     => filter_var($request->input('cek_bersih'), FILTER_VALIDATE_BOOLEAN),
-            'reported_at'    => $reportedAt,
-            'created_at'     => now(),
-            'updated_at'     => now(),
-        ]);
+        $reportCode = 'RPT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
+        // Fix: gunakan method Carbon yang kompatibel, dengan fallback epoch ms.
+        try {
+            $reportedAt = Carbon::createFromTimestampMsUTC($validated['reported_at'])
+                ->setTimezone('Asia/Jakarta');
+        } catch (\Throwable $e) {
+            $reportedAt = Carbon::createFromTimestamp(
+                (int) ($validated['reported_at'] / 1000),
+                'Asia/Jakarta'
+            );
+        }
+
+        // Fix: tangkap kegagalan storage dan lanjutkan tanpa foto.
+        $photoPath = null;
+        if ($request->hasFile('foto')) {
+            try {
+                $photoPath = $request->file('foto')
+                    ->store('machine-reports', 'public');
+            } catch (\Throwable $e) {
+                Log::error('MachineReport foto upload error: ' . $e->getMessage());
+                $photoPath = null;
+            }
+        }
+
+        // Fix: tangkap kegagalan query agar respons tidak membocorkan detail internal.
+        try {
+            DB::table('machine_reports')->insert([
+                'report_code'    => $reportCode,
+                'id_pegawai'     => $pegawai->Id_Pegawai,
+                'machine_name'   => $validated['machine_name'],
+                'shift'          => $validated['shift'],
+                'machine_status' => $validated['machine_status'],
+                'notes'          => $validated['notes'] ?? '',
+                'has_photo'      => $photoPath !== null,
+                'photo_path'     => $photoPath,
+                // Fix: simpan hasil pemeriksaan sebagai boolean.
+                'cek_pelumas'    => filter_var($request->input('cek_pelumas'), FILTER_VALIDATE_BOOLEAN),
+                'cek_suhu'       => filter_var($request->input('cek_suhu'), FILTER_VALIDATE_BOOLEAN),
+                'cek_listrik'    => filter_var($request->input('cek_listrik'), FILTER_VALIDATE_BOOLEAN),
+                'cek_bersih'     => filter_var($request->input('cek_bersih'), FILTER_VALIDATE_BOOLEAN),
+                'reported_at'    => $reportedAt,
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            Log::error('MachineReport insert error: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan laporan ke database.',
+                'error'   => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
 
         return response()->json([
             'success'          => true,
@@ -74,6 +111,14 @@ class MachineReportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $pegawai = auth('api')->user();
+        // Fix: guard jika token tidak valid atau expired.
+        if (!$pegawai) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
         $limit = (int) $request->query('limit', 20);
         $limit = max(1, min($limit, 100));
 
@@ -113,6 +158,14 @@ class MachineReportController extends Controller
     public function show(string $id): JsonResponse
     {
         $pegawai = auth('api')->user();
+        // Fix: guard jika token tidak valid atau expired.
+        if (!$pegawai) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
         $report = DB::table('machine_reports')
             ->where('report_code', $id)
             ->where('id_pegawai', $pegawai->Id_Pegawai)
