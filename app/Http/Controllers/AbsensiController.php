@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Absensi;
 use App\Models\Pegawai;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AbsensiController extends Controller
@@ -39,6 +40,36 @@ class AbsensiController extends Controller
         $absensi = Absensi::with('pegawai')->findOrFail($id);
 
         return view('absensi.show', compact('absensi'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'Id_Pegawai' => 'required|exists:pegawais,Id_Pegawai',
+            'tipe' => 'required|in:masuk,pulang',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'keterangan' => 'nullable|string|max:500',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_wajah' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_kerja' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $absensi = Absensi::create([
+            'Id_Pegawai' => $validated['Id_Pegawai'],
+            'tipe' => $validated['tipe'],
+            'waktu' => now(),
+            'foto_path' => $request->file('foto')?->store('absensi', 'public'),
+            'foto_wajah_path' => $request->file('foto_wajah')?->store('absensi', 'public'),
+            'foto_kerja_path' => $request->file('foto_kerja')?->store('absensi', 'public'),
+            'latitude' => $validated['latitude'],
+            'longitude' => $validated['longitude'],
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('absensi.show', $absensi)
+            ->with('success', 'Data absensi berhasil disimpan.');
     }
 
     // ── GET /absensi/rekap ────────────────────────────────────────────────

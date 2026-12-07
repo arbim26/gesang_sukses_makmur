@@ -58,6 +58,7 @@ Route::middleware('auth:pegawai')->group(function () {
     // ── Absensi (Direksi, Manajer, Sekretaris, Staf IT) ──────────────────
     Route::middleware(['jabatan:Direksi,Manajer,Sekretaris,Staf IT'])->group(function () {
         Route::resource('absensi', AbsensiController::class)->only(['index', 'show']);
+        Route::post('absensi', [AbsensiController::class, 'store'])->name('absensi.store');
         Route::get('absensi-rekap', [AbsensiController::class, 'rekap'])->name('absensi.rekap');
     });
 

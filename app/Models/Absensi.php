@@ -14,6 +14,8 @@ class Absensi extends Model
         'tipe',
         'waktu',
         'foto_path',
+        'foto_wajah_path',
+        'foto_kerja_path',
         'latitude',
         'longitude',
         'keterangan',

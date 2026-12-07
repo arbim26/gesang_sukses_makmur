@@ -18,15 +18,36 @@
     <div class="row g-4">
 
         {{-- Foto --}}
-        @if($absensi->foto_path)
+        @php
+            $fotoList = [
+                ['Foto lokasi', $absensi->foto_path],
+                ['Foto wajah', $absensi->foto_wajah_path],
+                ['Foto kerja', $absensi->foto_kerja_path],
+            ];
+            $fotoTersedia = collect($fotoList)->filter(fn ($foto) => $foto[1])->isNotEmpty();
+        @endphp
+        @if($fotoTersedia)
         <div class="col-12">
-            <div class="card border-0 shadow-sm overflow-hidden" style="max-height:340px;">
-                <img src="{{ asset('storage/'.$absensi->foto_path) }}"
-                     alt="Foto absensi"
-                     class="card-img-top object-fit-cover"
-                     style="max-height:340px;">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">Foto Absensi</div>
+                <div class="card-body d-flex flex-wrap gap-3">
+                    @foreach($fotoList as [$label, $path])
+                        @if($path)
+                            <button type="button" class="btn p-0 border-0 text-start"
+                                    data-bs-toggle="modal" data-bs-target="#absensiFotoModal"
+                                    data-photo-url="{{ asset('storage/' . $path) }}"
+                                    data-photo-label="{{ $label }}">
+                                <img src="{{ asset('storage/' . $path) }}" alt="{{ $label }}"
+                                     class="d-block mb-1" style="width:160px;height:120px;object-fit:cover;border-radius:4px;">
+                                <small class="text-muted">{{ $label }}</small>
+                            </button>
+                        @endif
+                    @endforeach
+                </div>
             </div>
         </div>
+        @else
+        <div class="col-12"><span class="badge bg-secondary">Tidak ada foto</span></div>
         @endif
 
         {{-- Informasi --}}
@@ -96,4 +117,43 @@
 
     </div>
 </div>
+
+<div class="modal fade" id="absensiFotoModal" tabindex="-1" aria-labelledby="absensiFotoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="absensiFotoModalLabel">Foto Absensi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="absensiFotoModalImage" src="" alt="Foto absensi" class="img-fluid" style="max-height:75vh;">
+                <p id="absensiFotoModalFallback" class="text-muted d-none mb-0">Foto tidak dapat diakses.</p>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    const absensiFotoModal = document.getElementById('absensiFotoModal');
+    const absensiFotoImage = document.getElementById('absensiFotoModalImage');
+    const absensiFotoFallback = document.getElementById('absensiFotoModalFallback');
+    const absensiFotoTitle = document.getElementById('absensiFotoModalLabel');
+
+    absensiFotoModal.addEventListener('show.bs.modal', event => {
+        const trigger = event.relatedTarget;
+        absensiFotoImage.src = trigger.dataset.photoUrl;
+        absensiFotoImage.classList.remove('d-none');
+        absensiFotoFallback.classList.add('d-none');
+        absensiFotoTitle.textContent = trigger.dataset.photoLabel;
+    });
+
+    absensiFotoImage.addEventListener('error', () => {
+        absensiFotoImage.classList.add('d-none');
+        absensiFotoFallback.classList.remove('d-none');
+    });
+
+    absensiFotoModal.addEventListener('hidden.bs.modal', () => absensiFotoImage.removeAttribute('src'));
+</script>
+@endpush

@@ -98,8 +98,8 @@
                             </td>
                             <td>
                                 @if($a->foto_path)
-                                    <a href="{{ asset('storage/'.$a->foto_path) }}" target="_blank">
-                                        <img src="{{ asset('storage/'.$a->foto_path) }}"
+                                    <a href="{{ asset('storage/' . $a->foto_path) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $a->foto_path) }}"
                                              alt="Foto absensi"
                                              style="width:40px;height:40px;object-fit:cover;border-radius:6px;">
                                     </a>

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\AbsensiController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MachineReportController;
@@ -32,7 +31,7 @@ Route::middleware(['auth:api', 'throttle:30,1'])->prefix('attendance')->group(fu
 
 // ── Absensi (Web AdminLTE, dilindungi JWT) ────────────────────────────────
 Route::middleware('auth:api')->group(function () {
-    Route::get('absensi',      [AbsensiController::class, 'index']);
-    Route::post('absensi',     [AbsensiController::class, 'store']);
-    Route::get('absensi/{id}', [AbsensiController::class, 'show']);
+    Route::get('absensi',      [AttendanceController::class, 'index']);
+    Route::post('absensi',     [AttendanceController::class, 'store']);
+    Route::get('absensi/{id}', [AttendanceController::class, 'show']);
 });
