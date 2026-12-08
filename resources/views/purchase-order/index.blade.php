@@ -278,16 +278,24 @@
         </div>
     </div>
 
-    @if($purchaseOrders->hasPages())
-    <div class="card-footer d-flex justify-content-between align-items-center"
+    <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center gap-2"
          style="font-size:.8rem;color:var(--text-muted);">
         <span>
-            Menampilkan {{ $purchaseOrders->firstItem() }}–{{ $purchaseOrders->lastItem() }}
-            dari {{ $purchaseOrders->total() }} purchase order
+            Menampilkan {{ $purchaseOrders->firstItem() ?? 0 }} - {{ $purchaseOrders->lastItem() ?? 0 }}
+            dari total {{ $purchaseOrders->total() }} purchase order
         </span>
-        {{ $purchaseOrders->onEachSide(1)->links('pagination::bootstrap-5') }}
+        @if($purchaseOrders->hasPages())
+            {{ $purchaseOrders->onEachSide(1)->links('pagination::bootstrap-5') }}
+        @else
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    <li class="page-item active"><span class="page-link">1</span></li>
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                </ul>
+            </nav>
+        @endif
     </div>
-    @endif
 </div>
 
 {{-- Auto-submit dropdown filter --}}

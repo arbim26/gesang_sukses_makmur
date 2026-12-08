@@ -26,44 +26,84 @@
 <div class="container-fluid">
 
     {{-- Header & Filter --}}
-    <div class="card card-outline card-primary mb-4">
-        <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title mb-0">
-                <i class="fas fa-clipboard-list mr-1"></i> Daftar Laporan Mesin
-            </h3>
-            <span class="badge badge-secondary">{{ $reports->total() }} laporan</span>
-        </div>
-        <div class="card-body pb-2">
-            <form method="GET" action="{{ route('machine-reports.index') }}" class="d-flex filter-bar">
-                <input type="text" name="search" class="form-control form-control-sm"
-                       style="max-width:220px;" placeholder="Cari mesin / operator / kode…"
-                       value="{{ request('search') }}">
+    <form method="GET" action="{{ route('machine-reports.index') }}" id="filterForm">
+        <div class="card mb-3">
+            <div class="card-body p-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">
+                            Cari Mesin / Operator / Kode
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text" style="background:var(--bg-card);border-color:var(--border);">
+                                <i class="bi bi-search" style="font-size:.75rem;color:var(--text-muted);"></i>
+                            </span>
+                            <input type="text" name="search" class="form-control form-control-sm"
+                                   placeholder="Nama mesin, operator, atau kode laporan…"
+                                   value="{{ request('search') }}"
+                                   style="border-color:var(--border);">
+                        </div>
+                    </div>
 
-                <select name="status" class="form-control form-control-sm" style="max-width:160px;">
-                    <option value="">Semua Status</option>
-                    @foreach($statuses as $s)
-                        <option value="{{ $s }}" @selected(request('status') === $s)>{{ $s }}</option>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">
+                            Status Mesin
+                        </label>
+                        <select name="status" class="form-select form-select-sm" style="border-color:var(--border);">
+                            <option value="">Semua Status</option>
+                            @foreach($statuses as $s)
+                                <option value="{{ $s }}" @selected(request('status') === $s)>{{ $s }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label text-muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">
+                            Shift
+                        </label>
+                        <select name="shift" class="form-select form-select-sm" style="border-color:var(--border);">
+                            <option value="">Semua Shift</option>
+                            @foreach($shifts as $sh)
+                                <option value="{{ $sh }}" @selected(request('shift') === $sh)>{{ $sh }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex gap-1">
+                        <button type="submit" class="btn btn-sm btn-accent w-100" title="Terapkan Filter">
+                            <i class="bi bi-funnel-fill"></i>
+                        </button>
+                        <a href="{{ route('machine-reports.index') }}" class="btn btn-sm w-100"
+                           style="border:1px solid var(--border);color:var(--text-muted);" title="Reset Filter">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                @php
+                    $labelMap = [
+                        'search' => 'Cari',
+                        'status' => 'Status',
+                        'shift'  => 'Shift',
+                    ];
+                    $activeFilters = array_filter(array_intersect_key(request()->all(), $labelMap));
+                @endphp
+                @if(count($activeFilters))
+                <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                    <span style="font-size:.7rem;color:var(--text-muted);">Filter aktif:</span>
+                    @foreach($activeFilters as $key => $val)
+                    <span class="badge-pill d-flex align-items-center gap-1"
+                          style="background:var(--accent-light,#eff6ff);color:var(--accent);font-size:.7rem;padding:.25rem .5rem;border-radius:999px;">
+                        {{ $labelMap[$key] }}: {{ $val }}
+                        <a href="{{ request()->fullUrlWithQuery([$key => null]) }}"
+                           style="color:var(--accent);text-decoration:none;line-height:1;">&times;</a>
+                    </span>
                     @endforeach
-                </select>
-
-                <select name="shift" class="form-control form-control-sm" style="max-width:160px;">
-                    <option value="">Semua Shift</option>
-                    @foreach($shifts as $sh)
-                        <option value="{{ $sh }}" @selected(request('shift') === $sh)>{{ $sh }}</option>
-                    @endforeach
-                </select>
-
-                <button class="btn btn-primary btn-sm px-3">
-                    <i class="fas fa-search"></i> Filter
-                </button>
-                @if(request()->hasAny(['search','status','shift']))
-                    <a href="{{ route('machine-reports.index') }}" class="btn btn-outline-secondary btn-sm px-3">
-                        Reset
-                    </a>
+                </div>
                 @endif
-            </form>
+            </div>
         </div>
-    </div>
+    </form>
 
     {{-- Tabel --}}
     <div class="card card-outline card-primary">
@@ -93,7 +133,7 @@
                         </td>
                         <td>{{ $r->machine_name }}</td>
                         <td>
-                            <span class="badge badge-secondary">{{ $r->shift }}</span>
+                            <span class="badge bg-secondary">{{ $r->shift }}</span>
                         </td>
                         <td>
                             @php
@@ -129,7 +169,7 @@
                                 <span class="badge badge-secondary">Foto gagal dimuat</span>
                             </button>
                         @else
-                            <span class="badge badge-secondary" style="font-size:0.7rem;">Tidak ada foto</span>
+                            <span class="badge bg-secondary">Tidak ada foto</span>
                         @endif
                     </td>
                         <td>
@@ -150,11 +190,24 @@
                 </tbody>
             </table>
         </div>
-        @if($reports->hasPages())
-        <div class="card-footer">
-            {{ $reports->links() }}
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center gap-2"
+             style="font-size:.8rem;color:var(--text-muted);">
+            <span>
+                Menampilkan {{ $reports->firstItem() ?? 0 }} - {{ $reports->lastItem() ?? 0 }}
+                dari total {{ $reports->total() }} laporan
+            </span>
+            @if($reports->hasPages())
+                {{ $reports->onEachSide(1)->links('pagination::bootstrap-5') }}
+            @else
+                <nav aria-label="Page navigation">
+                    <ul class="pagination mb-0">
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        <li class="page-item active"><span class="page-link">1</span></li>
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    </ul>
+                </nav>
+            @endif
         </div>
-        @endif
     </div>
 
 </div>
@@ -198,6 +251,10 @@
 
     machinePhotoModal.addEventListener('hidden.bs.modal', () => {
         machinePhotoImage.removeAttribute('src');
+    });
+
+    document.querySelectorAll('#filterForm select').forEach(el => {
+        el.addEventListener('change', () => document.getElementById('filterForm').submit());
     });
 </script>
 @endpush

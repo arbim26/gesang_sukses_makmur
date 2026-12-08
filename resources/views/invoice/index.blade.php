@@ -258,7 +258,7 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 gap-2">
         <div class="text-muted small">
-            Menampilkan {{ $invoices->firstItem() ?? 0 }} - {{ $invoices->lastItem() ?? 0 }} dari total {{ $invoices->total() }} barang
+            Menampilkan {{ $invoices->firstItem() ?? 0 }} - {{ $invoices->lastItem() ?? 0 }} dari total {{ $invoices->total() }} invoice
         </div>
         <div>
             @if ($invoices->hasPages())
