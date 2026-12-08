@@ -228,11 +228,11 @@
     </div>
 
     @if($suratJalans->hasPages())
-    <div class="card-footer d-flex justify-content-between align-items-center"
+    <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center gap-2"
          style="font-size:.8rem;color:var(--text-muted);">
         <span>
-            Menampilkan {{ $suratJalans->firstItem() }}–{{ $suratJalans->lastItem() }}
-            dari {{ $suratJalans->total() }} surat jalan
+            Menampilkan {{ $suratJalans->firstItem() ?? 0 }} - {{ $suratJalans->lastItem() ?? 0 }}
+            dari total {{ $suratJalans->total() }} surat jalan
         </span>
         {{ $suratJalans->onEachSide(1)->links('pagination::bootstrap-5') }}
     </div>

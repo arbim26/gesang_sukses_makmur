@@ -17,43 +17,82 @@
     </div>
 
     {{-- Filter --}}
-    <div class="card mb-4 shadow-sm border-0">
-        <div class="card-body">
-            <form method="GET" action="{{ route('absensi.index') }}" class="row g-2 align-items-end">
-                <div class="col-sm-3">
-                    <label class="form-label small fw-medium">Pegawai</label>
-                    <select name="Id_Pegawai" class="form-select form-select-sm">
-                        <option value="">— Semua Pegawai —</option>
-                        @foreach($pegawais as $p)
-                            <option value="{{ $p->Id_Pegawai }}"
-                                {{ request('Id_Pegawai') == $p->Id_Pegawai ? 'selected' : '' }}>
-                                {{ $p->Nama_Pegawai }}
+    <form method="GET" action="{{ route('absensi.index') }}" id="filterForm">
+        <div class="card mb-4">
+            <div class="card-body p-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted"
+                               style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">Pegawai
+                        </label>
+                        <select name="Id_Pegawai" class="form-select form-select-sm"
+                                style="border-color:var(--border);">
+                            <option value="">Semua Pegawai</option>
+                            @foreach($pegawais as $p)
+                                <option value="{{ $p->Id_Pegawai }}"
+                                    {{ request('Id_Pegawai') == $p->Id_Pegawai ? 'selected' : '' }}>
+                                    {{ $p->Nama_Pegawai }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted"
+                               style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">Tipe
+                        </label>
+                        <select name="tipe" class="form-select form-select-sm"
+                                style="border-color:var(--border);">
+                            <option value="">Semua Tipe</option>
+                            <option value="masuk" {{ request('tipe') === 'masuk' ? 'selected' : '' }}>Masuk
                             </option>
-                        @endforeach
-                    </select>
+                            <option value="pulang" {{ request('tipe') === 'pulang' ? 'selected' : '' }}>Pulang
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted"
+                               style="font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;">Tanggal
+                        </label>
+                        <input type="date" name="tanggal" class="form-control form-control-sm"
+                               value="{{ request('tanggal') }}" style="border-color:var(--border);">
+                    </div>
+                    <div class="col-md-2 d-flex gap-1">
+                        <button type="submit" class="btn btn-sm btn-accent w-100" title="Terapkan Filter">
+                            <i class="bi bi-funnel-fill"></i>
+                        </button>
+                        <a href="{{ route('absensi.index') }}" class="btn btn-sm w-100"
+                           style="border:1px solid var(--border);color:var(--text-muted);" title="Reset Filter">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
                 </div>
-                <div class="col-sm-2">
-                    <label class="form-label small fw-medium">Tipe</label>
-                    <select name="tipe" class="form-select form-select-sm">
-                        <option value="">— Semua —</option>
-                        <option value="masuk"  {{ request('tipe') === 'masuk'  ? 'selected' : '' }}>Masuk</option>
-                        <option value="pulang" {{ request('tipe') === 'pulang' ? 'selected' : '' }}>Pulang</option>
-                    </select>
+
+                @php
+                    $activeFilters = array_filter([
+                        'Pegawai' => request('Id_Pegawai'),
+                        'Tipe' => request('tipe'),
+                        'Tanggal' => request('tanggal'),
+                    ]);
+                @endphp
+                @if(count($activeFilters))
+                <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                    <span style="font-size:.7rem;color:var(--text-muted);">Filter aktif:</span>
+                    @foreach($activeFilters as $label => $val)
+                    @php
+                        $key = $label === 'Pegawai' ? 'Id_Pegawai' : strtolower($label);
+                    @endphp
+                    <span class="badge-pill d-flex align-items-center gap-1"
+                          style="background:var(--accent-light,#eff6ff);color:var(--accent);font-size:.7rem;padding:.25rem .5rem;border-radius:999px;">
+                        {{ $label }}: {{ $val }}
+                        <a href="{{ request()->fullUrlWithQuery([$key => null]) }}"
+                           style="color:var(--accent);text-decoration:none;line-height:1;">&times;</a>
+                    </span>
+                    @endforeach
                 </div>
-                <div class="col-sm-3">
-                    <label class="form-label small fw-medium">Tanggal</label>
-                    <input type="date" name="tanggal" class="form-control form-control-sm"
-                           value="{{ request('tanggal') }}">
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="bi bi-search me-1"></i>Filter
-                    </button>
-                    <a href="{{ route('absensi.index') }}" class="btn btn-outline-secondary btn-sm ms-1">Reset</a>
-                </div>
-            </form>
+                @endif
+            </div>
         </div>
-    </div>
+    </form>
 
     {{-- Tabel --}}
     <div class="card shadow-sm border-0">
@@ -147,15 +186,24 @@
             </div>
         </div>
 
-        @if($absensis->hasPages())
-        <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-            <small class="text-muted">
-                Menampilkan {{ $absensis->firstItem() }}–{{ $absensis->lastItem() }}
-                dari {{ $absensis->total() }} data
-            </small>
-            {{ $absensis->links() }}
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center gap-2"
+             style="font-size:.8rem;color:var(--text-muted);">
+            <span>
+                Menampilkan {{ $absensis->firstItem() ?? 0 }} - {{ $absensis->lastItem() ?? 0 }}
+                dari total {{ $absensis->total() }} data absensi
+            </span>
+            @if($absensis->hasPages())
+                {{ $absensis->onEachSide(1)->links('pagination::bootstrap-5') }}
+            @else
+                <nav aria-label="Page navigation">
+                    <ul class="pagination mb-0">
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        <li class="page-item active"><span class="page-link">1</span></li>
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    </ul>
+                </nav>
+            @endif
         </div>
-        @endif
     </div>
 </div>
 
@@ -196,5 +244,9 @@
     });
 
     absensiFotoModal.addEventListener('hidden.bs.modal', () => absensiFotoImage.removeAttribute('src'));
+
+    document.querySelectorAll('#filterForm select').forEach(el => {
+        el.addEventListener('change', () => document.getElementById('filterForm').submit());
+    });
 </script>
 @endpush
