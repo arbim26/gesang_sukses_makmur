@@ -166,7 +166,7 @@
                                      alt="Foto mesin {{ $r->machine_name }}"
                                      onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
                                      style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;">
-                                <span class="badge badge-secondary">Foto gagal dimuat</span>
+                                <span class="badge bg-secondary">Foto gagal dimuat</span>
                             </button>
                         @else
                             <span class="badge bg-secondary">Tidak ada foto</span>
