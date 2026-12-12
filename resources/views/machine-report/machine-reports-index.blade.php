@@ -159,14 +159,15 @@
                         @if($r->photo_path)
                             <button type="button" class="btn p-0 border-0 bg-transparent"
                                     data-bs-toggle="modal" data-bs-target="#machinePhotoModal"
-                                    data-photo-url="{{ asset('storage/' . $r->photo_path) }}"
+                                    data-photo-url="{{ '/storage/' . ltrim($r->photo_path, '/') }}"
                                     data-report-code="{{ $r->report_code }}"
                                     aria-label="Perbesar foto laporan {{ $r->report_code }}">
-                                <img src="{{ asset('storage/' . $r->photo_path) }}"
+                                <img src="{{ '/storage/' . ltrim($r->photo_path, '/') }}"
                                      alt="Foto mesin {{ $r->machine_name }}"
+                                     onload="this.classList.remove('d-none'); this.nextElementSibling.classList.add('d-none');"
                                      onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
                                      style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;">
-                                <span class="badge bg-secondary">Foto gagal dimuat</span>
+                                <span class="badge bg-secondary d-none">Foto gagal dimuat</span>
                             </button>
                         @else
                             <span class="badge bg-secondary">Tidak ada foto</span>
@@ -247,6 +248,11 @@
     machinePhotoImage.addEventListener('error', () => {
         machinePhotoImage.classList.add('d-none');
         machinePhotoFallback.classList.remove('d-none');
+    });
+
+    machinePhotoImage.addEventListener('load', () => {
+        machinePhotoImage.classList.remove('d-none');
+        machinePhotoFallback.classList.add('d-none');
     });
 
     machinePhotoModal.addEventListener('hidden.bs.modal', () => {

@@ -29,6 +29,13 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if (! $pegawai->hasJabatan('Staf')) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Aplikasi mobile hanya dapat digunakan oleh staf.',
+            ], 403);
+        }
+
         try {
             $token = JWTAuth::fromUser($pegawai);
         } catch (JWTException $e) {

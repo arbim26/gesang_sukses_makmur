@@ -39,7 +39,7 @@ class Pegawai extends Authenticatable implements JWTSubject
 
     public function getRole(): string
     {
-        return strtolower(str_replace(' ', '_', trim($this->jabatan ?? 'staff')));
+        return strtolower(str_replace(' ', '_', trim($this->Jabatan ?? 'staff')));
     }
 
     public function invoicesSebagaiCEO()
@@ -60,7 +60,7 @@ class Pegawai extends Authenticatable implements JWTSubject
     public function hasJabatan(string ...$jabatan): bool
     {
         return in_array(
-            strtolower(trim($this->jabatan ?? '')),
+            strtolower(trim($this->Jabatan ?? '')),
             array_map(fn($j) => strtolower(trim($j)), $jabatan)
         );
     }
