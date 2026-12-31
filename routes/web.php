@@ -12,6 +12,7 @@ use App\Http\Controllers\IndexController;
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\SuratJalanController;
 use App\Http\Controllers\MachineReportController;
+use App\Http\Controllers\PengaturanAbsensiController;
 use Illuminate\Support\Facades\Route;
 
 // ── Auth (Publik / Guest) ────────────────────────────────────────────────
@@ -62,4 +63,12 @@ Route::middleware('auth:pegawai')->group(function () {
         Route::get('absensi-rekap', [AbsensiController::class, 'rekap'])->name('absensi.rekap');
     });
 
+    Route::controller(PengaturanAbsensiController::class)->prefix('pengaturan-absensi')->name('pengaturan-absensi.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('lokasi', 'lokasi')->name('lokasi');
+        Route::put('penempatan', 'penempatan')->name('penempatan');
+        Route::post('shift', 'simpanShift')->name('shift.store');
+        Route::put('shift/{shift}', 'simpanShift')->name('shift.update');
+        Route::delete('shift/{shift}', 'hapusShift')->name('shift.destroy');
+    });
 });

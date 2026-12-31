@@ -55,9 +55,12 @@ class AbsensiController extends Controller
             'foto_kerja' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
+        $pegawai = Pegawai::find($validated['Id_Pegawai']);
+
         $absensi = Absensi::create([
             'Id_Pegawai' => $validated['Id_Pegawai'],
             'tipe' => $validated['tipe'],
+            'shift' => $pegawai?->shift?->nama,
             'waktu' => now(),
             'foto_path' => $request->file('foto')?->store('absensi', 'public'),
             'foto_wajah_path' => $request->file('foto_wajah')?->store('absensi', 'public'),

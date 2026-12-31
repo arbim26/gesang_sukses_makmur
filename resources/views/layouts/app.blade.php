@@ -182,6 +182,10 @@
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .main-wrap { margin-left: 0; }
+            .sidebar.terbuka { transform: none; overflow-y: auto; bottom: 0; }
+        }
+        @media (min-width: 769px) {
+            .tombol-menu { display: none; }
         }
     </style>
 </head>
@@ -267,6 +271,14 @@
                 <i class="bi bi-receipt "></i> Laporan
             </a>
         @endif
+
+        {{-- Lokasi & Shift: Untuk Staf IT, Manajer, Direksi --}}
+        @if(in_array($jabatan, ['Staf IT', 'Direksi', 'Manajer']))
+            <a href="{{ route('pengaturan-absensi.index') }}"
+               class="nav-link {{ request()->routeIs('pengaturan-absensi.*') ? 'active' : '' }}">
+                <i class="bi bi-geo-alt"></i> Lokasi &amp; Shift
+            </a>
+        @endif
         
     </div>
 </nav>
@@ -275,6 +287,10 @@
 <div class="main-wrap">
     {{-- Topbar --}}
     <header class="topbar">
+        <button type="button" class="btn btn-sm btn-outline-secondary tombol-menu" aria-label="Buka menu"
+                onclick="event.stopPropagation(); document.querySelector('.sidebar').classList.toggle('terbuka')">
+            <i class="bi bi-list"></i>
+        </button>
         <span class="topbar-title">@yield('page-title', 'Dashboard')</span>
         <div class="topbar-actions">
             <span style="font-size:.8rem; color:var(--text-muted);">
@@ -377,6 +393,10 @@
         });
         observer.observe(document.body, { childList: true, subtree: true });
     })();
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.sidebar')) document.querySelector('.sidebar').classList.remove('terbuka');
+    });
 </script>
 
 @stack('scripts')

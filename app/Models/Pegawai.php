@@ -15,7 +15,7 @@ class Pegawai extends Authenticatable implements JWTSubject
     protected $primaryKey = 'Id_Pegawai';
     public $incrementing = false;
     protected $keyType = 'string';
-    protected $fillable = ['Id_Pegawai', 'Nama_Pegawai', 'Jabatan', 'password', 'fcm_token'];
+    protected $fillable = ['Id_Pegawai', 'Nama_Pegawai', 'Jabatan', 'password', 'fcm_token', 'shift_id'];
     protected $hidden = ['password', 'remember_token', 'fcm_token'];
 
     protected function casts(): array
@@ -68,5 +68,10 @@ class Pegawai extends Authenticatable implements JWTSubject
     public function absensis()
     {
         return $this->hasMany(\App\Models\Absensi::class, 'Id_Pegawai', 'Id_Pegawai');
+    }
+
+    public function shift()
+    {
+        return $this->belongsTo(Shift::class);
     }
 }

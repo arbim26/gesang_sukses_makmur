@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\AttendanceLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,9 +34,7 @@ class AttendanceController extends Controller
 
         $pegawai = auth('api')->user();
 
-        $officeLatitude = config('app.attendance_latitude');
-        $officeLongitude = config('app.attendance_longitude');
-        $allowedRadius = (float) config('app.attendance_radius_meters', 0);
+        ['lat' => $officeLatitude, 'lng' => $officeLongitude, 'radius' => $allowedRadius] = AttendanceLocation::current();
 
         if ($officeLatitude !== null && $officeLongitude !== null && $allowedRadius > 0) {
             $distance = $this->distanceMeters(
@@ -68,7 +67,7 @@ class AttendanceController extends Controller
             'Id_Pegawai' => $pegawai->Id_Pegawai,
             'tipe'       => $validated['tipe'],
             // Fix: simpan shift yang sudah divalidasi agar tidak hilang.
-            'shift'      => $validated['shift'] ?? null,
+            'shift'      => $pegawai->shift?->nama ?? $validated['shift'] ?? null,
             'waktu'      => now(),
             'foto_path'  => $fotoPath,
             'foto_wajah_path' => $fotoWajahPath,

@@ -36,7 +36,7 @@ class ClockController extends Controller
         ]);
 
         $distance = $this->guard->check(
-            $request->boolean('is_mock'), (float) $data['latitude'], (float) $data['longitude'], 'in'
+            $request->boolean('is_mock'), (float) $data['latitude'], (float) $data['longitude'], 'in', auth('api')->user()
         );
 
         $now = now('Asia/Jakarta');
@@ -46,7 +46,7 @@ class ClockController extends Controller
             $absensi = Absensi::create([
                 'Id_Pegawai'      => auth('api')->user()->Id_Pegawai,
                 'tipe'            => 'masuk',
-                'shift'           => $data['shift'] ?? null,
+                'shift'           => auth('api')->user()->shift?->nama ?? $data['shift'] ?? null,
                 'waktu'           => $now,
                 'foto_wajah_path' => $selfie,
                 'latitude'        => $data['latitude'],
@@ -81,13 +81,13 @@ class ClockController extends Controller
         ]);
 
         $distance = $this->guard->check(
-            $request->boolean('is_mock'), (float) $data['latitude'], (float) $data['longitude'], 'out'
+            $request->boolean('is_mock'), (float) $data['latitude'], (float) $data['longitude'], 'out', auth('api')->user()
         );
 
         $pegawai = auth('api')->user();
         $now = now('Asia/Jakarta');
 
-        $shift = $data['shift'] ?? Absensi::where('Id_Pegawai', $pegawai->Id_Pegawai)
+        $shift = $pegawai->shift?->nama ?? $data['shift'] ?? Absensi::where('Id_Pegawai', $pegawai->Id_Pegawai)
             ->where('tipe', 'masuk')
             ->whereDate('waktu', $now->toDateString())
             ->latest('waktu')

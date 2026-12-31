@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\AttendanceLocation;
+use App\Models\Pegawai;
+use App\Support\AttendanceHours;
 use App\Support\Haversine;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -13,15 +16,13 @@ class AttendanceGuard
      *
      * @param  'in'|'out'  $direction
      */
-    public function check(bool $isMock, float $lat, float $lng, string $direction): ?float
+    public function check(bool $isMock, float $lat, float $lng, string $direction, ?Pegawai $pegawai = null): ?float
     {
         if ($isMock) {
             $this->reject('Terdeteksi lokasi palsu (Fake GPS).');
         }
 
-        $officeLat = config('app.attendance_latitude');
-        $officeLng = config('app.attendance_longitude');
-        $radius = (int) config('app.attendance_radius_meters', 0);
+        ['lat' => $officeLat, 'lng' => $officeLng, 'radius' => $radius] = AttendanceLocation::current();
         $distance = null;
 
         if (is_numeric($officeLat) && is_numeric($officeLng)) {
@@ -35,11 +36,12 @@ class AttendanceGuard
             }
         }
 
-        $start = config("app.attendance_clock_{$direction}_start");
-        $end = config("app.attendance_clock_{$direction}_end");
+        $hours = AttendanceHours::for($pegawai);
+        $start = $hours["clock_{$direction}_start"];
+        $end = $hours["clock_{$direction}_end"];
         $time = now('Asia/Jakarta')->format('H:i');
 
-        if ($time < $start || $time > $end) {
+        if (! AttendanceHours::contains($start, $end, $time)) {
             $label = $direction === 'in' ? 'masuk' : 'pulang';
             $this->reject("Absen {$label} hanya dapat dilakukan pukul {$start}-{$end} WIB. Sekarang {$time} WIB.");
         }
