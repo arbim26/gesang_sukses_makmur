@@ -11,6 +11,15 @@ class AttendanceController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        // Endpoint lama tidak memeriksa fake GPS & jam kerja.
+        if (! config('app.attendance_legacy_enabled')) {
+            return response()->json([
+                'success' => false,
+                'status'  => 'error',
+                'message' => 'Perbarui aplikasi untuk melakukan absensi.',
+            ], 410);
+        }
+
         $validated = $request->validate([
             'tipe'        => 'required|in:masuk,pulang',
             'latitude'    => 'required|numeric|between:-90,90',
@@ -135,7 +144,7 @@ class AttendanceController extends Controller
             // Fix: sertakan shift pada response absensi.
             'shift'         => $a->shift,
             'waktu'         => $a->waktu?->toIso8601String(),
-            'foto_url'      => $a->foto_path ? asset('storage/' . $a->foto_path) : null,
+            'foto_url'      => ($p = $a->foto_path ?? $a->foto_wajah_path) ? asset('storage/' . $p) : null,
             'foto_lokasi_url' => $a->foto_path ? asset('storage/' . $a->foto_path) : null,
             'foto_wajah_url' => $a->foto_wajah_path ? asset('storage/' . $a->foto_wajah_path) : null,
             'foto_kerja_url' => $a->foto_kerja_path ? asset('storage/' . $a->foto_kerja_path) : null,

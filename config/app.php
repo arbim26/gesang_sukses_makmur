@@ -101,6 +101,11 @@ return [
     'attendance_latitude' => env('ATTENDANCE_LATITUDE'),
     'attendance_longitude' => env('ATTENDANCE_LONGITUDE'),
     'attendance_radius_meters' => (int) env('ATTENDANCE_RADIUS_METERS', 0),
+    'attendance_clock_in_start' => env('ATTENDANCE_CLOCK_IN_START', '07:30'),
+    'attendance_clock_in_end' => env('ATTENDANCE_CLOCK_IN_END', '08:30'),
+    'attendance_clock_out_start' => env('ATTENDANCE_CLOCK_OUT_START', '16:30'),
+    'attendance_clock_out_end' => env('ATTENDANCE_CLOCK_OUT_END', '18:00'),
+    'attendance_legacy_enabled' => (bool) env('ATTENDANCE_LEGACY_ENABLED', true),
 
     'previous_keys' => [
         ...array_filter(

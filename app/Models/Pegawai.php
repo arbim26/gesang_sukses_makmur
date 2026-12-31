@@ -15,8 +15,8 @@ class Pegawai extends Authenticatable implements JWTSubject
     protected $primaryKey = 'Id_Pegawai';
     public $incrementing = false;
     protected $keyType = 'string';
-    protected $fillable = ['Id_Pegawai', 'Nama_Pegawai', 'Jabatan', 'password'];
-    protected $hidden = ['password', 'remember_token'];
+    protected $fillable = ['Id_Pegawai', 'Nama_Pegawai', 'Jabatan', 'password', 'fcm_token'];
+    protected $hidden = ['password', 'remember_token', 'fcm_token'];
 
     protected function casts(): array
     {
