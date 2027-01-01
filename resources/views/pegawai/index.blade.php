@@ -11,7 +11,7 @@
     <p class="text-muted mb-0" style="font-size:.85rem;">
         Total <strong>{{ $pegawais->total() }}</strong> pegawai terdaftar
     </p>
-    @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
+    @if(in_array($jabatanAktif, ['Manajer', 'Sekretaris', 'Staf IT']))
     <a href="{{ route('pegawai.create') }}" class="btn btn-accent">
         <i class="bi bi-plus-lg me-1"></i> Tambah Pegawai
     </a>
@@ -26,8 +26,10 @@
                     <th>ID Pegawai</th>
                     <th>Nama Pegawai</th>
                     <th>Jabatan</th>
-                    @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
+                    @if(in_array($jabatanAktif, ['Manajer', 'Sekretaris', 'Staf IT']))
                     <th style="width:160px;">Aksi</th>
+                    @elseif($jabatanAktif === 'Direksi')
+                    <th style="width:160px;">Absensi</th>
                     @endif
                 </tr>
             </thead>
@@ -50,13 +52,20 @@
                             {{ $p->Jabatan }}
                         </span>
                     </td>
-                    @if(in_array($jabatanAktif, ['Sekretaris', 'Staf', 'Manajer']))
+                    @if(in_array($jabatanAktif, ['Manajer', 'Sekretaris', 'Staf IT']))
                     <td>
-                        <a href="{{ route('pegawai.edit',  encode_id($p->Id_Pegawai)) }}"
+                        @if($p->Jabatan === 'Staf')
+                        <a href="{{ route('absensi.index', ['Id_Pegawai' => $p->Id_Pegawai]) }}"
+                           class="btn btn-sm btn-outline-primary me-1"
+                           title="Lihat Absensi {{ $p->Nama_Pegawai }}">
+                            <i class="bi bi-clock-history"></i>
+                        </a>
+                        @endif
+                        <a href="{{ route('pegawai.edit', encode_id($p->Id_Pegawai)) }}"
                            class="btn btn-sm btn-outline-secondary me-1">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        @if(auth()->check() && auth()->user()->Id_Pegawai === $p->Id_Pegawai)
+                        @if(auth('pegawai')->user()->Id_Pegawai === $p->Id_Pegawai)
                             <span class="badge bg-light text-muted small" style="padding: 5px 10px; border: 1px solid var(--border);">
                                 <i class="bi bi-person-fill-lock me-1"></i> Anda
                             </span>
@@ -69,6 +78,16 @@
                                     <i class="bi bi-trash3"></i>
                                 </button>
                             </form>
+                        @endif
+                    </td>
+                    @elseif($jabatanAktif === 'Direksi')
+                    <td>
+                        @if($p->Jabatan === 'Staf')
+                        <a href="{{ route('absensi.index', ['Id_Pegawai' => $p->Id_Pegawai]) }}"
+                           class="btn btn-sm btn-outline-primary me-1"
+                           title="Lihat Absensi {{ $p->Nama_Pegawai }}">
+                            <i class="bi bi-clock-history"></i>
+                        </a>
                         @endif
                     </td>
                     @endif
@@ -126,7 +145,7 @@
                 // Lakukan request ke backend controller menggunakan Fetch API
                 fetch(`{{ route('pegawai.generate-id') }}?jabatan=${encodeURIComponent(jabatanValue)}`)
                     .then(response => response.json())
-                    .then(data => {
+                    .then data => {
                         if (data.id) {
                             idInput.value = data.id;
                         }

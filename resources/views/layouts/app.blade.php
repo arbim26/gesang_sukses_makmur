@@ -27,17 +27,31 @@
         /* ── Sidebar ── */
         .sidebar {
             width: var(--sidebar-w);
+            height: 100vh;
+            max-height: 100vh;
             background: var(--brand);
-            min-height: 100vh;
+            min-height: 0;
             position: fixed;
             top: 0; left: 0;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,.25) transparent;
             z-index: 100;
+        }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,.25);
+            border-radius: 999px;
         }
         .sidebar-brand {
             padding: 1.5rem 1.25rem 1rem;
             border-bottom: 1px solid rgba(255,255,255,.08);
+            flex-shrink: 0;
         }
         .sidebar-brand span {
             font-family: 'Instrument Serif', serif;
@@ -180,9 +194,9 @@
             transition: opacity 0.25s ease !important;
         }
         @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
+            .sidebar { transform: translateX(-100%); height: 100dvh; max-height: 100dvh; }
             .main-wrap { margin-left: 0; }
-            .sidebar.terbuka { transform: none; overflow-y: auto; bottom: 0; }
+            .sidebar.terbuka { transform: none; overflow-y: auto; overflow-x: hidden; bottom: 0; }
         }
         @media (min-width: 769px) {
             .tombol-menu { display: none; }
@@ -198,7 +212,7 @@
         <small>Sistem Manajemen Invoice</small>
     </div>
 
-    <div class="mt-2">
+    <div class="sidebar-menu mt-2">
         <p class="nav-section">Menu Utama</p>
         <a href="{{ route('dashboard') }}"
            class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -238,7 +252,7 @@
         <p class="nav-section">Transaksi</p>
 
         {{-- Purchase Order & Invoice: Untuk Sekretaris, Bendahara, Staf, Manajer, Direksi --}}
-        @if(in_array($jabatan, ['Sekretaris', 'Bendahara', 'Manajer', 'Direksi']))
+        @if(in_array($jabatan, ['Sekretaris', 'Bendahara', 'Manajer', 'Direksi', 'Staf IT']))
             <a href="{{ route('purchase-order.index') }}"
                class="nav-link {{ request()->routeIs('purchase-order.*') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-text"></i> Purchase Order
@@ -250,7 +264,7 @@
         @endif
 
         {{-- Surat Jalan: Untuk Pengemudi, Staf, Manajer, Direksi --}}
-        @if(in_array($jabatan, ['Pengemudi', 'Sekretaris', 'Manajer', 'Direksi']))
+        @if(in_array($jabatan, ['Pengemudi', 'Sekretaris', 'Manajer', 'Direksi', 'Staf IT']))
             <a href="{{ route('surat-jalan.index') }}"
                class="nav-link {{ request()->routeIs('surat-jalan.*') ? 'active' : '' }}">
                 <i class="bi bi-truck"></i> Surat Jalan
@@ -265,7 +279,7 @@
         @endif
 
 
-        @if(in_array($jabatan, ['Sekretaris', 'Manajer', 'Direksi', 'Bendahara']))
+        @if(in_array($jabatan, ['Sekretaris', 'Manajer', 'Direksi', 'Bendahara', 'Staf IT']))
             <a href="{{ route('machine-reports.index') }}" 
             class="nav-link {{ request()->routeIs('machine-reports.*') ? 'active' : '' }}">
                 <i class="bi bi-receipt "></i> Laporan
@@ -273,13 +287,12 @@
         @endif
 
         {{-- Lokasi & Shift: Untuk Staf IT, Manajer, Direksi --}}
-        @if(in_array($jabatan, ['Staf IT', 'Direksi', 'Manajer']))
+        @if(in_array($jabatan, ['Staf IT', 'Direksi', 'Manajer', 'Sekretaris']))
             <a href="{{ route('pengaturan-absensi.index') }}"
                class="nav-link {{ request()->routeIs('pengaturan-absensi.*') ? 'active' : '' }}">
                 <i class="bi bi-geo-alt"></i> Lokasi &amp; Shift
             </a>
         @endif
-        
     </div>
 </nav>
 

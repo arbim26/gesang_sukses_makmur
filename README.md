@@ -57,3 +57,9 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Dokumentasi Android
+
+Untuk penyesuaian aplikasi Android pada fitur shift, absensi, geofence lokasi pabrik, foto, dan laporan mesin, lihat:
+
+- [Dokumentasi Shift, Absensi, dan Lokasi Android](docs/ANDROID_SHIFT_ABSENSI_LOKASI.md)

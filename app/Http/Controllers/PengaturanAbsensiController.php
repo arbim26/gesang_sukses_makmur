@@ -10,12 +10,23 @@ use Illuminate\Validation\Rule;
 
 class PengaturanAbsensiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $pegawaiQuery = Pegawai::where('Jabatan', 'Staf')
+            ->orderBy('Nama_Pegawai');
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $pegawaiQuery->where(function ($query) use ($search) {
+                $query->where('Nama_Pegawai', 'like', '%' . $search . '%')
+                    ->orWhere('Id_Pegawai', 'like', '%' . $search . '%');
+            });
+        }
+
         return view('absensi.pengaturan', [
             'lokasi' => AttendanceLocation::current(),
             'shifts' => Shift::orderBy('masuk_mulai')->get(),
-            'pegawais' => Pegawai::orderBy('Nama_Pegawai')->get(),
+            'pegawais' => $pegawaiQuery->get(),
         ]);
     }
 
@@ -65,8 +76,14 @@ class PengaturanAbsensiController extends Controller
             'shift.*' => 'nullable|exists:shifts,id',
         ]);
 
+        Pegawai::where('Jabatan', '!=', 'Staf')
+            ->whereNotNull('shift_id')
+            ->update(['shift_id' => null]);
+
         foreach ($data['shift'] as $idPegawai => $shiftId) {
-            Pegawai::where('Id_Pegawai', $idPegawai)->update(['shift_id' => $shiftId]);
+            Pegawai::where('Id_Pegawai', $idPegawai)
+                ->where('Jabatan', 'Staf')
+                ->update(['shift_id' => $shiftId]);
         }
 
         return back()->with('success', 'Shift pegawai disimpan.');

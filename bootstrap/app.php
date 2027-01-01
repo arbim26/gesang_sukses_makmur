@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Pendaftaran alias middleware 'jabatan' yang benar di sini:
         $middleware->alias([
             'jabatan' => \App\Http\Middleware\CheckJabatan::class,
+            'read-only-direksi' => \App\Http\Middleware\ReadOnlyDireksi::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

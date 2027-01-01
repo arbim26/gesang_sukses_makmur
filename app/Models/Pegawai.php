@@ -42,6 +42,16 @@ class Pegawai extends Authenticatable implements JWTSubject
         return strtolower(str_replace(' ', '_', trim($this->Jabatan ?? 'staff')));
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return in_array($this->Jabatan, ['Sekretaris', 'Staf IT', 'Manajer'], true);
+    }
+
+    public function isDireksi(): bool
+    {
+        return $this->Jabatan === 'Direksi';
+    }
+
     public function invoicesSebagaiCEO()
     {
         return $this->hasMany(Invoice::class, 'Id_CEO', 'Id_Pegawai');

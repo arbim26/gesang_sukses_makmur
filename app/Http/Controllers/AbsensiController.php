@@ -14,7 +14,14 @@ class AbsensiController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Absensi::with('pegawai')->orderByDesc('waktu');
+        $query = Absensi::with('pegawai')
+            ->whereHas('pegawai', fn ($q) => $q->where('Jabatan', 'Staf'))
+            ->orderByDesc('waktu');
+
+        // Admin/pengelola dapat memfilter absensi karyawan dengan role Staf.
+        if ($request->filled('Id_Pegawai')) {
+            $query->where('Id_Pegawai', $request->Id_Pegawai);
+        }
 
         // Filter opsional
         if ($request->filled('tipe')) {
@@ -23,12 +30,11 @@ class AbsensiController extends Controller
         if ($request->filled('tanggal')) {
             $query->whereDate('waktu', $request->tanggal);
         }
-        if ($request->filled('Id_Pegawai')) {
-            $query->where('Id_Pegawai', $request->Id_Pegawai);
-        }
 
         $absensis = $query->paginate(20)->withQueryString();
-        $pegawais = Pegawai::orderBy('Nama_Pegawai')->get(['Id_Pegawai', 'Nama_Pegawai']);
+        $pegawais = Pegawai::where('Jabatan', 'Staf')
+            ->orderBy('Nama_Pegawai')
+            ->get(['Id_Pegawai', 'Nama_Pegawai']);
 
         return view('absensi.index', compact('absensis', 'pegawais'));
     }
@@ -38,6 +44,10 @@ class AbsensiController extends Controller
     public function show(int $id): View
     {
         $absensi = Absensi::with('pegawai')->findOrFail($id);
+
+        if ($absensi->pegawai?->Jabatan !== 'Staf') {
+            abort(404, 'Data absensi tidak ditemukan untuk role Staf.');
+        }
 
         return view('absensi.show', compact('absensi'));
     }
@@ -56,6 +66,10 @@ class AbsensiController extends Controller
         ]);
 
         $pegawai = Pegawai::find($validated['Id_Pegawai']);
+
+        if (! $pegawai || $pegawai->Jabatan !== 'Staf') {
+            abort(403, 'Absensi hanya tersedia untuk role Staf.');
+        }
 
         $absensi = Absensi::create([
             'Id_Pegawai' => $validated['Id_Pegawai'],
@@ -85,6 +99,7 @@ class AbsensiController extends Controller
 
         // Rekap per pegawai: jumlah masuk & pulang di bulan tsb.
         $rekap = Pegawai::select('Id_Pegawai', 'Nama_Pegawai', 'Jabatan')
+            ->where('Jabatan', 'Staf')
             ->withCount([
                 'absensis as total_masuk' => fn ($q) =>
                     $q->where('tipe', 'masuk')

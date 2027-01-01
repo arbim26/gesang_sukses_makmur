@@ -30,6 +30,15 @@ class ClockController extends Controller
     /** POST /api/clock-in */
     public function clockIn(Request $request): JsonResponse
     {
+        $pegawai = auth('api')->user();
+        if (! $pegawai || $pegawai->Jabatan !== 'Staf') {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Absensi hanya tersedia untuk role Staf.',
+            ], 403);
+        }
+
         $data = $request->validate(self::LOCATION_RULES + [
             'selfie_photo' => self::IMAGE_RULE,
             'shift'        => 'nullable|string|max:30',
@@ -71,6 +80,15 @@ class ClockController extends Controller
     /** POST /api/clock-out : absen pulang + laporan mesin */
     public function clockOut(Request $request, FcmService $fcm): JsonResponse
     {
+        $pegawai = auth('api')->user();
+        if (! $pegawai || $pegawai->Jabatan !== 'Staf') {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Absensi hanya tersedia untuk role Staf.',
+            ], 403);
+        }
+
         $data = $request->validate(self::LOCATION_RULES + [
             'selfie_photo'   => self::IMAGE_RULE,
             'machine_photo'  => self::IMAGE_RULE,

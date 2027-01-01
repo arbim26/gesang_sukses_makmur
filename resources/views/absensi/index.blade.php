@@ -9,7 +9,7 @@
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
             <h4 class="fw-semibold mb-0">Data Absensi</h4>
-            <small class="text-muted">Riwayat check-in / check-out seluruh pegawai</small>
+            <small class="text-muted">Riwayat check-in / check-out pegawai role Staf</small>
         </div>
         <a href="{{ route('absensi.rekap') }}" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-file-earmark-bar-graph me-1"></i> Rekap Bulanan

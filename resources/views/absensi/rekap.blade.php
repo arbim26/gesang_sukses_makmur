@@ -9,7 +9,7 @@
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
             <h4 class="fw-semibold mb-0">Rekap Absensi Bulanan</h4>
-            <small class="text-muted">Jumlah check-in & check-out per pegawai</small>
+            <small class="text-muted">Jumlah check-in & check-out per pegawai role Staf</small>
         </div>
         <a href="{{ route('absensi.index') }}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>Kembali

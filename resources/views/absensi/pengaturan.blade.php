@@ -3,6 +3,9 @@
 @section('page-title', 'Pengaturan Absensi')
 
 @section('content')
+@php
+    $canManageAttendanceSettings = in_array(auth('pegawai')->user()->Jabatan, ['Manajer', 'Sekretaris', 'Staf IT'], true);
+@endphp
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
 <div class="card mb-3">
@@ -20,7 +23,11 @@
                 <input id="radius" name="radius_meters" type="number" min="10" max="5000" class="form-control" value="{{ $lokasi['radius'] ?: 100 }}" required></div>
             <div class="col-12 d-flex gap-2 flex-wrap">
                 <button type="button" id="gps" class="btn btn-outline-secondary btn-sm">Pakai lokasi saya</button>
+                @if($canManageAttendanceSettings)
                 <button class="btn btn-accent">Simpan lokasi</button>
+                @else
+                <span class="text-muted small">Hanya dapat melihat lokasi.</span>
+                @endif
             </div>
         </form>
     </div>
@@ -41,9 +48,13 @@
                         <input name="{{ $field }}" type="time" class="form-control" value="{{ $s?->{$field} }}" required></div>
                 @endforeach
                 <div class="col-12 col-md-2 d-flex gap-1">
+                    @if($canManageAttendanceSettings)
                     <button class="btn btn-accent">{{ $s ? 'Simpan' : 'Tambah' }}</button>
                     @if($s)
                         <button form="hapus-{{ $s->id }}" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    @endif
+                    @else
+                    <span class="text-muted small">Hanya dapat melihat shift.</span>
                     @endif
                 </div>
             </form>
@@ -57,10 +68,25 @@
 </div>
 
 <div class="card">
-    <div class="card-header">Shift tiap pegawai</div>
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>Shift tiap pegawai Staf</span>
+        <form method="GET" action="{{ route('pengaturan-absensi.index') }}" class="d-flex gap-2">
+            <input type="search" name="search" value="{{ request('search') }}"
+                   class="form-control form-control-sm" placeholder="Cari nama atau ID staf..."
+                   aria-label="Cari pegawai Staf">
+            <button type="submit" class="btn btn-sm btn-accent" title="Cari">
+                <i class="bi bi-search"></i>
+            </button>
+            @if(request('search'))
+                <a href="{{ route('pengaturan-absensi.index') }}" class="btn btn-sm btn-outline-secondary" title="Reset pencarian">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            @endif
+        </form>
+    </div>
     <form method="POST" action="{{ route('pengaturan-absensi.penempatan') }}" class="card-body">
         @csrf @method('PUT')
-        @foreach($pegawais as $p)
+        @forelse($pegawais as $p)
             <div class="row g-2 align-items-center mb-2">
                 <div class="col-6">{{ $p->Nama_Pegawai }} <span class="text-muted small">{{ $p->Jabatan }}</span></div>
                 <div class="col-6">
@@ -72,8 +98,14 @@
                     </select>
                 </div>
             </div>
-        @endforeach
+        @empty
+            <div class="text-center text-muted py-3">Tidak ada pegawai Staf yang ditemukan.</div>
+        @endforelse
+        @if($canManageAttendanceSettings)
         <button class="btn btn-accent mt-2">Simpan penempatan</button>
+        @else
+        <span class="text-muted small d-block mt-2">Hanya dapat melihat penempatan shift.</span>
+        @endif
     </form>
 </div>
 @endsection

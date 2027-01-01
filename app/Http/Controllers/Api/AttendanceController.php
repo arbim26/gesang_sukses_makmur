@@ -12,6 +12,15 @@ class AttendanceController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        $pegawai = auth('api')->user();
+        if (! $pegawai || $pegawai->Jabatan !== 'Staf') {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Absensi hanya tersedia untuk role Staf.',
+            ], 403);
+        }
+
         // Endpoint lama tidak memeriksa fake GPS & jam kerja.
         if (! config('app.attendance_legacy_enabled')) {
             return response()->json([
@@ -31,8 +40,6 @@ class AttendanceController extends Controller
             'foto_wajah'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'foto_kerja'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
-
-        $pegawai = auth('api')->user();
 
         ['lat' => $officeLatitude, 'lng' => $officeLongitude, 'radius' => $allowedRadius] = AttendanceLocation::current();
 
@@ -94,6 +101,14 @@ class AttendanceController extends Controller
         ]);
 
         $pegawai = auth('api')->user();
+        if (! $pegawai || $pegawai->Jabatan !== 'Staf') {
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Absensi hanya tersedia untuk role Staf.',
+            ], 403);
+        }
+
         $query = Absensi::where('Id_Pegawai', $pegawai->Id_Pegawai)
             ->orderByDesc('waktu');
 
