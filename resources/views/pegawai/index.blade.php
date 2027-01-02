@@ -51,7 +51,7 @@
                         <span class="badge-pill" style="{{ $colors[$p->Jabatan] ?? 'background:#f3f4f6;color:#374151;' }}">
                             {{ $p->Jabatan }}
                         </span>
-                    </td>
+                    </td> 
                     @if(in_array($jabatanAktif, ['Manajer', 'Sekretaris', 'Staf IT']))
                     <td>
                         @if($p->Jabatan === 'Staf')
